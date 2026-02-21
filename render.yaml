@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: simply-bound-backend-staging
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    branch: staging
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+    healthCheckPath: /health/live
+
+  - type: web
+    name: simply-bound-backend-production
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    branch: production
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+    healthCheckPath: /health/live
+
+  - type: static
+    name: simply-bound-frontend-staging
+    rootDir: frontend
+    branch: staging
+    buildCommand: pnpm install ; pnpm --filter simply-bound build
+    publishPath: frontend/dist
+
+  - type: static
+    name: simply-bound-frontend-production
+    rootDir: frontend
+    branch: production
+    buildCommand: pnpm install ; pnpm --filter simply-bound build
+    publishPath: frontend/dist

@@ -1,0 +1,75 @@
+import type {
+  CreateWalkPlanInput,
+  CreateWalkRequestInput,
+  CursorPage,
+  LoginWithGoogleInput,
+  Message,
+  Notification,
+  PublicUserProfile,
+  ReportMessageInput,
+  SendMessageInput,
+  UpdateProfileInput,
+  User,
+  WalkPlan,
+  WalkRequest,
+} from '@simply-bound/shared'
+import { createHttpClient, type ApiClientConfig } from './http'
+
+export const createApiClient = (config: ApiClientConfig) => {
+  const http = createHttpClient(config)
+
+  return {
+    auth: {
+      loginWithGoogle: (input: LoginWithGoogleInput) =>
+        http.post<{ accessToken: string; user: User }>('/api/v1/auth/google/login', input),
+      refresh: () => http.post<{ accessToken: string }>('/api/v1/auth/refresh'),
+      logout: () => http.post<undefined>('/api/v1/auth/logout'),
+      me: () => http.get<User>('/api/v1/auth/me'),
+    },
+    users: {
+      me: () => http.get<User>('/api/v1/users/me'),
+      updateMe: (input: UpdateProfileInput) => http.patch<User>('/api/v1/users/me', input),
+      list: (cursor?: string, limit = 20) =>
+        http.get<CursorPage<PublicUserProfile>>(
+          `/api/v1/users?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        ),
+    },
+    walks: {
+      createRequest: (input: CreateWalkRequestInput) => http.post<WalkRequest>('/api/v1/walks/requests', input),
+      listRequests: (cursor?: string, limit = 20) =>
+        http.get<CursorPage<WalkRequest>>(
+          `/api/v1/walks/requests?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        ),
+      createPlan: (input: CreateWalkPlanInput) => http.post<WalkPlan>('/api/v1/walks/plans', input),
+      updatePlanStatus: (planId: string, status: 'accepted' | 'declined' | 'cancelled') =>
+        http.patch<WalkPlan>(`/api/v1/walks/plans/${planId}/status`, { status }),
+    },
+    messaging: {
+      getConversationByWalkPlan: (walkPlanId: string) =>
+        http.get<{ id: string; walkPlanId: string; createdAt: string }>(
+          `/api/v1/messaging/conversations/${walkPlanId}`,
+        ),
+      listMessages: (conversationId: string, cursor?: string, limit = 20) =>
+        http.get<CursorPage<Message>>(
+          `/api/v1/messaging/conversations/${conversationId}/messages?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        ),
+      sendMessage: (conversationId: string, input: SendMessageInput) =>
+        http.post<Message>(`/api/v1/messaging/conversations/${conversationId}/messages`, input),
+      reportMessage: (messageId: string, input: ReportMessageInput) =>
+        http.post(`/api/v1/messaging/messages/${messageId}/reports`, input),
+    },
+    notifications: {
+      list: (cursor?: string, limit = 20) =>
+        http.get<CursorPage<Notification>>(
+          `/api/v1/notifications?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        ),
+      markRead: (id: string) => http.patch<undefined>(`/api/v1/notifications/${id}/read`),
+    },
+    safety: {
+      blockUser: (blockedUserId: string, reason: string | null) =>
+        http.post('/api/v1/safety/blocks', { blockedUserId, reason }),
+      reportUser: (reportedUserId: string, reason: string, details: string | null) =>
+        http.post('/api/v1/safety/reports', { reportedUserId, reason, details }),
+    },
+  }
+}

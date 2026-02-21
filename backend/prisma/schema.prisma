@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  displayName  String
+  avatarUrl    String?
+  photoUrls    String[]  @default([])
+  bio          String?
+  age          Int?
+  gender       String?
+  education    String?
+  role         String    @default("member")
+  isVerified   Boolean   @default(false)
+  googleSub    String?   @unique
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  sessions     Session[]
+  walkRequests WalkRequest[] @relation("WalkRequestOwner")
+  notifications Notification[]
+}
+
+model Session {
+  id                   String   @id @default(uuid())
+  userId               String
+  refreshTokenHash     String
+  expiresAt            DateTime
+  rotatedFromSessionId String?
+  createdAt            DateTime @default(now())
+  revokedAt            DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Verification {
+  id          String   @id @default(uuid())
+  userId      String
+  provider    String
+  status      String
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+}
+
+model WalkRequest {
+  id              String   @id @default(uuid())
+  requesterUserId String
+  city            String
+  notes           String?
+  requestedAt     DateTime
+  status          String
+  createdAt       DateTime @default(now())
+  deletedAt       DateTime?
+
+  requester User @relation("WalkRequestOwner", fields: [requesterUserId], references: [id], onDelete: Cascade)
+  walkPlans WalkPlan[]
+}
+
+model WalkPlan {
+  id              String   @id @default(uuid())
+  walkRequestId   String
+  requesterUserId String
+  matchedUserId   String
+  startsAt        DateTime
+  meetingPoint    String
+  status          String
+  createdAt       DateTime @default(now())
+  deletedAt       DateTime?
+
+  walkRequest WalkRequest @relation(fields: [walkRequestId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@index([walkRequestId])
+}
+
+model Conversation {
+  id         String   @id @default(uuid())
+  walkPlanId String   @unique
+  createdAt  DateTime @default(now())
+
+  walkPlan WalkPlan @relation(fields: [walkPlanId], references: [id], onDelete: Cascade)
+  messages Message[]
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  conversationId String
+  senderUserId   String
+  content        String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  reports      MessageReport[]
+
+  @@index([conversationId, createdAt])
+}
+
+model MessageReport {
+  id             String   @id @default(uuid())
+  messageId      String
+  reporterUserId String
+  reason         String
+  details        String?
+  createdAt      DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserBlock {
+  id            String   @id @default(uuid())
+  blockerUserId String
+  blockedUserId String
+  reason        String?
+  createdAt     DateTime @default(now())
+
+  @@unique([blockerUserId, blockedUserId])
+}
+
+model UserReport {
+  id             String   @id @default(uuid())
+  reporterUserId String
+  reportedUserId String
+  reason         String
+  details        String?
+  createdAt      DateTime @default(now())
+}
+
+model FeatureFlag {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  enabled     Boolean  @default(false)
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}

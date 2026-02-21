@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - staging
+      - production
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Build shared
+        run: pnpm --filter @simply-bound/shared build
+
+      - name: Build api-client
+        run: pnpm --filter @simply-bound/api-client build
+
+      - name: Build backend
+        run: pnpm --filter @simply-bound/backend build
+
+      - name: Build frontend
+        run: pnpm --filter simply-bound build
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
