@@ -3,6 +3,7 @@ import type { EventRequest } from '@simply-bound/shared'
 
 type EventItemProps = {
   readonly event: EventRequest
+  readonly isOwner?: boolean
   readonly onClick?: (eventId: string) => void
 }
 
@@ -30,9 +31,9 @@ const eventTypeIcon: Record<EventRequest['eventType'], string> = {
   dog_sitting: '🐶',
 }
 
-export const EventItem = ({ event, onClick }: EventItemProps) => (
+export const EventItem = ({ event, isOwner = false, onClick }: EventItemProps) => (
   <li
-    className="flex cursor-pointer gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm transition-colors hover:bg-[var(--color-bg)]"
+    className={`flex cursor-pointer gap-4 rounded-2xl border bg-[var(--color-surface)] p-4 shadow-sm transition-colors hover:bg-[var(--color-bg)] ${isOwner ? 'border-[var(--color-accent)]' : 'border-[var(--color-border)]'}`}
     onClick={() => {
       onClick?.(event.id)
     }}
@@ -52,6 +53,11 @@ export const EventItem = ({ event, onClick }: EventItemProps) => (
           <span className="shrink-0 rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">
             {eventTypeLabel[event.eventType]}
           </span>
+          {isOwner && (
+            <span className="shrink-0 rounded-full bg-[var(--color-accent)]/10 px-2 py-0.5 text-xs font-medium text-[var(--color-accent)]">
+              Your event
+            </span>
+          )}
         </div>
         <span
           className="shrink-0 text-xs font-medium"

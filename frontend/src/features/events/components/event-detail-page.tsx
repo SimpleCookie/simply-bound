@@ -17,6 +17,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
   const [editCity, setEditCity] = useState('')
   const [editNotes, setEditNotes] = useState('')
   const [editRequestedAt, setEditRequestedAt] = useState('')
+  const [isEditing, setIsEditing] = useState(false)
 
   const detailQuery = useQuery({
     queryKey: ['events', 'request', eventId],
@@ -55,6 +56,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
       requestedAt: new Date(editRequestedAt).toISOString(),
     }),
     onSuccess: async () => {
+      setIsEditing(false)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['events', 'requests'] }),
         queryClient.invalidateQueries({ queryKey: ['events', 'request', eventId] }),
@@ -106,7 +108,9 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
       {!event.isOwner && (
         <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <p className="text-sm font-medium text-[var(--color-text)]">Show interest</p>
+          <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="interest-message">Message</label>
           <textarea
+            id="interest-message"
             value={interestMessage}
             onChange={(evt) => { setInterestMessage(evt.target.value) }}
             maxLength={400}
@@ -127,43 +131,76 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
       {event.isOwner && (
         <>
           <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-            <p className="text-sm font-medium text-[var(--color-text)]">Edit event</p>
-            <select
-              value={editEventType}
-              onChange={(evt) => { setEditEventType(evt.target.value as EventType) }}
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-            >
-              <option value="walk">Walk</option>
-              <option value="group_walk">Group walk</option>
-              <option value="dog_sitting">Dog sitting</option>
-            </select>
-            <input
-              value={editCity}
-              onChange={(evt) => { setEditCity(evt.target.value) }}
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-              placeholder="City"
-            />
-            <input
-              type="datetime-local"
-              value={editRequestedAt}
-              onChange={(evt) => { setEditRequestedAt(evt.target.value) }}
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-            />
-            <textarea
-              value={editNotes}
-              onChange={(evt) => { setEditNotes(evt.target.value) }}
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-              placeholder="Notes"
-              maxLength={500}
-            />
-            <button
-              className="rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-              style={{ background: 'var(--gradient-brand)' }}
-              disabled={updateEventMutation.isPending || !editCity || !editRequestedAt}
-              onClick={() => { void updateEventMutation.mutateAsync() }}
-            >
-              Save changes
-            </button>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-[var(--color-text)]">Edit event</p>
+              {!isEditing && (
+                <button
+                  className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text)]"
+                  onClick={() => { setIsEditing(true) }}
+                >
+                  Edit
+                </button>
+              )}
+            </div>
+
+            {isEditing && (
+              <>
+                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-event-type">Event type</label>
+                <select
+                  id="edit-event-type"
+                  value={editEventType}
+                  onChange={(evt) => { setEditEventType(evt.target.value as EventType) }}
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                >
+                  <option value="walk">Walk</option>
+                  <option value="group_walk">Group walk</option>
+                  <option value="dog_sitting">Dog sitting</option>
+                </select>
+
+                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-city">City</label>
+                <input
+                  id="edit-city"
+                  value={editCity}
+                  onChange={(evt) => { setEditCity(evt.target.value) }}
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                />
+
+                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-requested-at">Date & time</label>
+                <input
+                  id="edit-requested-at"
+                  type="datetime-local"
+                  value={editRequestedAt}
+                  onChange={(evt) => { setEditRequestedAt(evt.target.value) }}
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                />
+
+                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-notes">Notes</label>
+                <textarea
+                  id="edit-notes"
+                  value={editNotes}
+                  onChange={(evt) => { setEditNotes(evt.target.value) }}
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                  maxLength={500}
+                />
+
+                <div className="flex items-center gap-2">
+                  <button
+                    className="rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                    style={{ background: 'var(--gradient-brand)' }}
+                    disabled={updateEventMutation.isPending || !editCity || !editRequestedAt}
+                    onClick={() => { void updateEventMutation.mutateAsync() }}
+                  >
+                    Save changes
+                  </button>
+                  <button
+                    className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)]"
+                    onClick={() => { setIsEditing(false) }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            )}
           </section>
 
           <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">

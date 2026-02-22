@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { apiClient } from '@/app/api/client'
 import type { PublicUserProfile } from '@simply-bound/shared'
@@ -10,7 +11,7 @@ const UserGridItem = ({
   onViewProfile,
 }: {
   readonly user: PublicUserProfile
-  readonly onViewProfile: (user: PublicUserProfile) => void
+  readonly onViewProfile: (userId: string) => void
 }) => {
   const details = [user.age ? `${String(user.age)}` : null, user.gender, user.education]
     .filter((d): d is string => Boolean(d))
@@ -38,7 +39,7 @@ const UserGridItem = ({
           className="mt-2 w-full rounded-lg px-3 py-2 text-sm font-medium text-white"
           style={{ background: 'var(--gradient-brand)' }}
           onClick={() => {
-            onViewProfile(user)
+            onViewProfile(user.id)
           }}
         >
           View profile
@@ -49,6 +50,7 @@ const UserGridItem = ({
 }
 
 export const DiscoverView = () => {
+  const navigate = useNavigate()
   const usersQuery = useQuery({
     queryKey: ['users', 'list'],
     queryFn: () => apiClient.users.list(undefined, 20),
@@ -58,7 +60,6 @@ export const DiscoverView = () => {
   const [maxAge, setMaxAge] = useState('60')
   const [gender, setGender] = useState('all')
   const [educationRequired, setEducationRequired] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<PublicUserProfile | null>(null)
 
   if (usersQuery.isLoading) {
     return (
@@ -180,55 +181,15 @@ export const DiscoverView = () => {
 
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {filtered.map((user) => (
-          <UserGridItem key={user.id} user={user} onViewProfile={setSelectedUser} />
+          <UserGridItem
+            key={user.id}
+            user={user}
+            onViewProfile={(userId) => {
+              void navigate({ to: '/discover/$userId', params: { userId } })
+            }}
+          />
         ))}
       </ul>
-
-      {selectedUser && (
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-[var(--color-text)]">Profile details</h3>
-            <button
-              className="text-xs text-[var(--color-text-muted)] underline"
-              onClick={() => { setSelectedUser(null) }}
-            >
-              Close
-            </button>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <img
-                src={selectedUser.avatarUrl ?? selectedUser.photoUrls[0] ?? PLACEHOLDER_IMG}
-                alt={selectedUser.displayName}
-                className="aspect-square w-full rounded-xl object-cover"
-              />
-              {selectedUser.photoUrls.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {selectedUser.photoUrls.slice(0, 6).map((url, idx) => (
-                    <img key={`${url.slice(0, 20)}-${String(idx)}`} src={url} alt={`Photo ${String(idx + 1)}`} className="h-20 w-full rounded-lg object-cover" />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2 text-sm text-[var(--color-text-muted)]">
-              <p className="text-lg font-semibold text-[var(--color-text)]">{selectedUser.displayName}</p>
-              {typeof selectedUser.age === 'number' && <p><span className="font-medium text-[var(--color-text)]">Age:</span> {String(selectedUser.age)}</p>}
-              {selectedUser.gender && <p><span className="font-medium text-[var(--color-text)]">Gender:</span> {selectedUser.gender}</p>}
-              {selectedUser.education && <p><span className="font-medium text-[var(--color-text)]">Education:</span> {selectedUser.education}</p>}
-              {selectedUser.bio && <p><span className="font-medium text-[var(--color-text)]">Bio:</span> {selectedUser.bio}</p>}
-              <button
-                type="button"
-                className="mt-3 rounded-lg px-4 py-2 text-sm font-medium text-white"
-                style={{ background: 'var(--gradient-brand)' }}
-              >
-                Show interest
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   )
 }

@@ -63,11 +63,10 @@ export const EventsList = () => {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              filter === f
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filter === f
                 ? 'border-transparent text-white'
                 : 'border-[var(--color-border)] text-[var(--color-text-muted)]'
-            }`}
+              }`}
             style={filter === f ? { background: 'var(--gradient-brand)' } : undefined}
           >
             {filterLabels[f]}
@@ -106,6 +105,7 @@ export const EventsList = () => {
             <EventItem
               key={event.id}
               event={event}
+              isOwner={event.requesterUserId === meQuery.data?.id}
               onClick={(eventId) => {
                 void navigate({ to: '/events/$eventId', params: { eventId } })
               }}
