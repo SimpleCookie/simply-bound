@@ -19,6 +19,12 @@
   - `pnpm --filter @simply-bound/api-client build`
   - `pnpm --dir frontend build`
 
+## Frontend component structure requirements
+
+- Keep React component files to one exported component per file.
+- Do not define multiple component declarations in a single frontend component file (including nested local component blocks); extract additional UI pieces into their own files.
+- Prefer colocating small presentational components in the same feature folder, but still as separate files.
+
 ## Validation requirements (tests + builds)
 
 - Before finalizing any change, run the relevant test commands for the packages you touched.
