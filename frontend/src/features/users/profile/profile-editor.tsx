@@ -92,30 +92,18 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
         />
 
         <ProfileEditorGalleryField
-          inputClass={inputClass}
-          newPhotoUrl={formState.newPhotoUrl}
           photoUrls={formState.photoUrls}
           avatarUrl={formState.avatarUrl}
           uploadError={formState.uploadError}
-          onNewPhotoUrlChange={(value) => { formDispatch({ type: 'setNewPhotoUrl', value }) }}
-          onAddPhotoUrl={() => {
-            const trimmed = formState.newPhotoUrl.trim()
-            if (!trimmed) {
-              return
-            }
-            formDispatch({ type: 'appendPhotoUrl', value: trimmed })
-            if (!formState.avatarUrl) {
-              formDispatch({ type: 'setAvatarUrl', value: trimmed })
-            }
-            formDispatch({ type: 'setNewPhotoUrl', value: '' })
-          }}
-          onUploadPhoto={async (file) => {
+          onUploadPhotos={async (files) => {
             try {
-              const dataUrl = await readFileAsDataUrl(file)
+              const dataUrls = await Promise.all(files.map((file) => readFileAsDataUrl(file)))
               formDispatch({ type: 'setUploadError', value: null })
-              formDispatch({ type: 'appendPhotoUrl', value: dataUrl })
-              if (!formState.avatarUrl) {
-                formDispatch({ type: 'setAvatarUrl', value: dataUrl })
+              dataUrls.forEach((url) => {
+                formDispatch({ type: 'appendPhotoUrl', value: url })
+              })
+              if (!formState.avatarUrl && dataUrls.length > 0) {
+                formDispatch({ type: 'setAvatarUrl', value: dataUrls[0] ?? '' })
               }
             } catch {
               formDispatch({ type: 'setUploadError', value: 'Could not upload image' })
