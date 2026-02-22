@@ -2,6 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { User } from '@simply-bound/shared'
 import { useMemo, useReducer } from 'react'
 import { apiClient } from '@/app/api/client'
+import { PrimaryGradientButton } from '@/components/ui/primary-gradient-button'
+import { ProfileEditorAvatarPreview } from './profile-editor-avatar-preview'
+import { ProfileEditorBasicFields } from './profile-editor-basic-fields'
+import { ProfileEditorDemographicsFields } from './profile-editor-demographics-fields'
+import { ProfileEditorGalleryField } from './profile-editor-gallery-field'
 import { createProfileEditorInitialState, profileEditorReducer } from './profile-editor-reducer'
 
 type ProfileEditorProps = {
@@ -69,182 +74,60 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
       }}
     >
       {/* Avatar preview */}
-      {formState.avatarUrl && (
-        <div className="flex items-center gap-4">
-          <img
-            src={formState.avatarUrl}
-            alt="Avatar preview"
-            className="h-20 w-20 rounded-full border-2 border-[var(--color-border)] object-cover"
-          />
-          <div>
-            <p className="text-sm font-medium text-[var(--color-text)]">{formState.displayName || 'Your name'}</p>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              {[formState.ageText, formState.gender, formState.education].filter(Boolean).join(' · ') || 'Add details below'}
-            </p>
-          </div>
-        </div>
-      )}
+      <ProfileEditorAvatarPreview
+        avatarUrl={formState.avatarUrl}
+        displayName={formState.displayName}
+        ageText={formState.ageText}
+        gender={formState.gender}
+        education={formState.education}
+      />
 
       <div className="grid gap-3">
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-            Display name
-          </label>
-          <input
-            className={inputClass}
-            value={formState.displayName}
-            onChange={(e) => { formDispatch({ type: 'setDisplayName', value: e.target.value }) }}
-            placeholder="Your name"
-          />
-        </div>
+        <ProfileEditorBasicFields
+          inputClass={inputClass}
+          displayName={formState.displayName}
+          bio={formState.bio}
+          avatarUrl={formState.avatarUrl}
+          onDisplayNameChange={(value) => { formDispatch({ type: 'setDisplayName', value }) }}
+          onBioChange={(value) => { formDispatch({ type: 'setBio', value }) }}
+          onAvatarUrlChange={(value) => { formDispatch({ type: 'setAvatarUrl', value }) }}
+        />
 
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-            Bio
-          </label>
-          <textarea
-            className={`${inputClass} min-h-24 resize-none`}
-            value={formState.bio}
-            onChange={(e) => { formDispatch({ type: 'setBio', value: e.target.value }) }}
-            placeholder="Tell people about yourself…"
-          />
-        </div>
+        <ProfileEditorGalleryField
+          inputClass={inputClass}
+          newPhotoUrl={formState.newPhotoUrl}
+          photoUrls={formState.photoUrls}
+          uploadError={formState.uploadError}
+          onNewPhotoUrlChange={(value) => { formDispatch({ type: 'setNewPhotoUrl', value }) }}
+          onAddPhotoUrl={() => {
+            const trimmed = formState.newPhotoUrl.trim()
+            if (!trimmed) {
+              return
+            }
+            formDispatch({ type: 'appendPhotoUrl', value: trimmed })
+            formDispatch({ type: 'setNewPhotoUrl', value: '' })
+          }}
+          onUploadPhoto={async (file) => {
+            try {
+              const dataUrl = await readFileAsDataUrl(file)
+              formDispatch({ type: 'setUploadError', value: null })
+              formDispatch({ type: 'appendPhotoUrl', value: dataUrl })
+            } catch {
+              formDispatch({ type: 'setUploadError', value: 'Could not upload image' })
+            }
+          }}
+          onRemovePhotoUrlAt={(index) => { formDispatch({ type: 'removePhotoUrlAt', value: index }) }}
+        />
 
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-            Main photo URL
-          </label>
-          <input
-            className={inputClass}
-            value={formState.avatarUrl}
-            onChange={(e) => { formDispatch({ type: 'setAvatarUrl', value: e.target.value }) }}
-            placeholder="https://…"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-            Photos gallery
-          </label>
-
-          <div className="space-y-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
-            <div className="flex gap-2">
-              <input
-                className={inputClass}
-                value={formState.newPhotoUrl}
-                onChange={(e) => { formDispatch({ type: 'setNewPhotoUrl', value: e.target.value }) }}
-                placeholder="Paste photo URL and add"
-              />
-              <button
-                type="button"
-                className="shrink-0 rounded-lg border border-[var(--color-border)] px-3 text-sm"
-                onClick={() => {
-                  const trimmed = formState.newPhotoUrl.trim()
-                  if (!trimmed) {
-                    return
-                  }
-                  formDispatch({ type: 'appendPhotoUrl', value: trimmed })
-                  formDispatch({ type: 'setNewPhotoUrl', value: '' })
-                }}
-              >
-                Add
-              </button>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(event) => {
-                  const files = event.target.files
-                  if (!files || files.length === 0) {
-                    return
-                  }
-                  const file = files[0]
-                  void readFileAsDataUrl(file)
-                    .then((dataUrl) => {
-                      formDispatch({ type: 'setUploadError', value: null })
-                      formDispatch({ type: 'appendPhotoUrl', value: dataUrl })
-                    })
-                    .catch(() => {
-                      formDispatch({ type: 'setUploadError', value: 'Could not upload image' })
-                    })
-                }}
-              />
-              <span className="text-xs text-[var(--color-text-muted)]">Upload from device</span>
-            </div>
-
-            {formState.uploadError && (
-              <p className="text-xs text-[var(--color-danger)]">{formState.uploadError}</p>
-            )}
-
-            {formState.photoUrls.length > 0 ? (
-              <ul className="grid grid-cols-3 gap-2">
-                {formState.photoUrls.map((url, index) => (
-                  <li key={`${url.slice(0, 32)}-${String(index)}`} className="relative overflow-hidden rounded-lg border border-[var(--color-border)]">
-                    <img
-                      src={url}
-                      alt={`Photo ${String(index + 1)}`}
-                      className="h-24 w-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-1 top-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white"
-                      onClick={() => {
-                        formDispatch({ type: 'removePhotoUrlAt', value: index })
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-[var(--color-text-muted)]">No gallery photos yet</p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              Age
-            </label>
-            <input
-              className={inputClass}
-              type="number"
-              min={18}
-              max={100}
-              value={formState.ageText}
-              onChange={(e) => { formDispatch({ type: 'setAgeText', value: e.target.value }) }}
-              placeholder="25"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              Gender
-            </label>
-            <input
-              className={inputClass}
-              value={formState.gender}
-              onChange={(e) => { formDispatch({ type: 'setGender', value: e.target.value }) }}
-              placeholder="e.g. Woman"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              Education
-            </label>
-            <input
-              className={inputClass}
-              value={formState.education}
-              onChange={(e) => { formDispatch({ type: 'setEducation', value: e.target.value }) }}
-              placeholder="e.g. BSc"
-            />
-          </div>
-        </div>
+        <ProfileEditorDemographicsFields
+          inputClass={inputClass}
+          ageText={formState.ageText}
+          gender={formState.gender}
+          education={formState.education}
+          onAgeTextChange={(value) => { formDispatch({ type: 'setAgeText', value }) }}
+          onGenderChange={(value) => { formDispatch({ type: 'setGender', value }) }}
+          onEducationChange={(value) => { formDispatch({ type: 'setEducation', value }) }}
+        />
       </div>
 
       {updateMutation.isError && (
@@ -261,14 +144,9 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
         </p>
       )}
 
-      <button
-        type="submit"
-        className="w-full rounded-xl py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-        style={{ background: 'var(--gradient-brand)' }}
-        disabled={updateMutation.isPending}
-      >
+      <PrimaryGradientButton type="submit" disabled={updateMutation.isPending}>
         {updateMutation.isPending ? 'Saving…' : 'Save profile'}
-      </button>
+      </PrimaryGradientButton>
     </form>
   )
 }
