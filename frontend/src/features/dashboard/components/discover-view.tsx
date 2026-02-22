@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useReducer } from 'react'
 import { apiClient } from '@/app/api/client'
+import { DiscoverFilters } from './discover-filters'
+import { defaultDiscoverFiltersState, discoverFiltersReducer } from './discover-filters-reducer'
 import { DiscoverUserGridItem } from './discover-user-grid-item'
 
 export const DiscoverView = () => {
@@ -11,10 +13,7 @@ export const DiscoverView = () => {
     queryFn: () => apiClient.users.list(undefined, 20),
   })
 
-  const [minAge, setMinAge] = useState('18')
-  const [maxAge, setMaxAge] = useState('60')
-  const [gender, setGender] = useState('all')
-  const [educationRequired, setEducationRequired] = useState(false)
+  const [filtersState, filtersDispatch] = useReducer(discoverFiltersReducer, defaultDiscoverFiltersState)
 
   if (usersQuery.isLoading) {
     return (
@@ -38,12 +37,12 @@ export const DiscoverView = () => {
     )
   }
 
-  const min = Number(minAge)
-  const max = Number(maxAge)
+  const min = Number(filtersState.minAge)
+  const max = Number(filtersState.maxAge)
   const filtered = (usersQuery.data?.items ?? []).filter((u) => {
     const ageMatch = typeof u.age !== 'number' || (u.age >= min && u.age <= max)
-    const genderMatch = gender === 'all' || (u.gender ?? '').toLowerCase() === gender.toLowerCase()
-    const educationMatch = !educationRequired || Boolean(u.education)
+    const genderMatch = filtersState.gender === 'all' || (u.gender ?? '').toLowerCase() === filtersState.gender.toLowerCase()
+    const educationMatch = !filtersState.educationRequired || Boolean(u.education)
 
     return ageMatch && genderMatch && educationMatch
   })
@@ -59,10 +58,7 @@ export const DiscoverView = () => {
           className="rounded-xl px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           style={{ background: 'var(--gradient-brand)' }}
           onClick={() => {
-            setMinAge('18')
-            setMaxAge('60')
-            setGender('all')
-            setEducationRequired(false)
+            filtersDispatch({ type: 'reset' })
           }}
         >
           Reset filters
@@ -77,57 +73,7 @@ export const DiscoverView = () => {
         <p className="text-sm font-medium text-[var(--color-text)]">Intentional dating discover</p>
         <p className="text-xs text-[var(--color-text-muted)]">Find meaningful friend or partner connections around shared dog-friendly life.</p>
 
-        <details className="mt-3 rounded-lg border border-[var(--color-border)] p-2">
-          <summary className="cursor-pointer text-sm font-medium text-[var(--color-text)]">Filters</summary>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-xs text-[var(--color-text-muted)]">
-              Min age
-              <input
-                type="number"
-                min={18}
-                max={99}
-                value={minAge}
-                onChange={(evt) => { setMinAge(evt.target.value) }}
-                className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-              />
-            </label>
-
-            <label className="text-xs text-[var(--color-text-muted)]">
-              Max age
-              <input
-                type="number"
-                min={18}
-                max={99}
-                value={maxAge}
-                onChange={(evt) => { setMaxAge(evt.target.value) }}
-                className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-              />
-            </label>
-
-            <label className="text-xs text-[var(--color-text-muted)]">
-              Gender
-              <select
-                value={gender}
-                onChange={(evt) => { setGender(evt.target.value) }}
-                className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
-              >
-                <option value="all">All</option>
-                <option value="woman">Woman</option>
-                <option value="man">Man</option>
-                <option value="non-binary">Non-binary</option>
-              </select>
-            </label>
-
-            <label className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-text-muted)]">
-              <input
-                type="checkbox"
-                checked={educationRequired}
-                onChange={(evt) => { setEducationRequired(evt.target.checked) }}
-              />
-              Has education listed
-            </label>
-          </div>
-        </details>
+        <DiscoverFilters state={filtersState} dispatch={filtersDispatch} />
       </div>
 
       <p className="text-xs text-[var(--color-text-muted)]">
