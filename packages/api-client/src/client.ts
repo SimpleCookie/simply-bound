@@ -2,12 +2,17 @@ import type {
   CreateEventPlanInput,
   CreateEventRequestInput,
   CursorPage,
+  EventInterest,
+  EventInterestedUser,
+  EventRequestDetail,
   LoginWithGoogleInput,
   Message,
   Notification,
   PublicUserProfile,
   ReportMessageInput,
   SendMessageInput,
+  ShowInterestInput,
+  UpdateEventRequestInput,
   UpdateProfileInput,
   User,
   EventPlan,
@@ -40,6 +45,13 @@ export const createApiClient = (config: ApiClientConfig) => {
         http.get<CursorPage<EventRequest>>(
           `/api/v1/events/requests?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
         ),
+      getRequestDetail: (eventId: string) => http.get<EventRequestDetail>(`/api/v1/events/requests/${eventId}`),
+      updateRequest: (eventId: string, input: UpdateEventRequestInput) =>
+        http.patch<EventRequest>(`/api/v1/events/requests/${eventId}`, input),
+      showInterest: (eventId: string, input: ShowInterestInput) =>
+        http.post<EventInterest>(`/api/v1/events/requests/${eventId}/interests`, input),
+      listInterestedUsers: (eventId: string) =>
+        http.get<{ items: EventInterestedUser[] }>(`/api/v1/events/requests/${eventId}/interests`),
       createPlan: (input: CreateEventPlanInput) => http.post<EventPlan>('/api/v1/events/plans', input),
       updatePlanStatus: (planId: string, status: 'accepted' | 'declined' | 'cancelled') =>
         http.patch<EventPlan>(`/api/v1/events/plans/${planId}/status`, { status }),

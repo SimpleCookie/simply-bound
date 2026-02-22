@@ -26,6 +26,7 @@ model User {
 
   sessions      Session[]
   eventRequests EventRequest[] @relation("EventRequestOwner")
+  eventInterests EventInterest[]
   notifications  Notification[]
 }
 
@@ -63,8 +64,22 @@ model EventRequest {
 
   requester  User        @relation("EventRequestOwner", fields: [requesterUserId], references: [id], onDelete: Cascade)
   eventPlans EventPlan[]
+  interests EventInterest[]
 
   @@map("WalkRequest")
+}
+
+model EventInterest {
+  id             String   @id @default(uuid())
+  eventRequestId String
+  userId         String
+  message        String?
+  createdAt      DateTime @default(now())
+
+  eventRequest EventRequest @relation(fields: [eventRequestId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventRequestId, userId])
 }
 
 model EventPlan {

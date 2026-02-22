@@ -1,26 +1,44 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import type { EventType } from '@simply-bound/shared'
 import { apiClient } from '@/app/api/client'
 import { EventItem } from './event-item'
 
-type EventTypeFilter = 'all' | 'walk' | 'group_walk'
+type EventTypeFilter = 'all' | 'mine' | EventType
 
 const filterLabels: Record<EventTypeFilter, string> = {
   all: 'All Events',
+  mine: '🗂 My Events',
   walk: '🚶 Walks',
   group_walk: '👥 Group Walks',
+  dog_sitting: '🐶 Dog Sitting',
 }
 
 export const EventsList = () => {
   const [filter, setFilter] = useState<EventTypeFilter>('all')
+  const navigate = useNavigate()
 
   const query = useQuery({
     queryKey: ['events', 'requests'],
     queryFn: () => apiClient.events.listRequests(undefined, 20),
   })
 
+  const meQuery = useQuery({
+    queryKey: ['users', 'me'],
+    queryFn: () => apiClient.users.me(),
+  })
+
   const filtered = query.data?.items.filter(
-    (e) => filter === 'all' || e.eventType === filter,
+    (e) => {
+      if (filter === 'all') {
+        return true
+      }
+      if (filter === 'mine') {
+        return e.requesterUserId === meQuery.data?.id
+      }
+      return e.eventType === filter
+    },
   ) ?? []
 
   return (
@@ -32,7 +50,7 @@ export const EventsList = () => {
           className="rounded-full px-3 py-1 text-xs font-medium text-white"
           style={{ background: 'var(--gradient-brand)' }}
           onClick={() => {
-            // TODO: open create event sheet
+            void navigate({ to: '/events/new' })
           }}
         >
           + New
@@ -72,7 +90,7 @@ export const EventsList = () => {
 
       {!query.isLoading && !query.isError && filtered.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <div className="text-5xl">{filter === 'group_walk' ? '👥' : '🚶'}</div>
+          <div className="text-5xl">{filter === 'group_walk' ? '👥' : filter === 'dog_sitting' ? '🐶' : filter === 'mine' ? '🗂' : '🚶'}</div>
           <p className="text-base font-medium text-[var(--color-text)]">No events yet</p>
           <p className="text-sm text-[var(--color-text-muted)]">
             {filter === 'all'
@@ -85,7 +103,13 @@ export const EventsList = () => {
       {!query.isLoading && !query.isError && filtered.length > 0 && (
         <ul className="space-y-3">
           {filtered.map((event) => (
-            <EventItem key={event.id} event={event} />
+            <EventItem
+              key={event.id}
+              event={event}
+              onClick={(eventId) => {
+                void navigate({ to: '/events/$eventId', params: { eventId } })
+              }}
+            />
           ))}
         </ul>
       )}

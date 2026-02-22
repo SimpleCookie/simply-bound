@@ -3,6 +3,7 @@ import type { EventRequest } from '@simply-bound/shared'
 
 type EventItemProps = {
   readonly event: EventRequest
+  readonly onClick?: (eventId: string) => void
 }
 
 const statusColour: Record<EventRequest['status'], string> = {
@@ -20,15 +21,22 @@ const statusLabel: Record<EventRequest['status'], string> = {
 const eventTypeLabel: Record<EventRequest['eventType'], string> = {
   walk: '🚶 Walk',
   group_walk: '👥 Group Walk',
+  dog_sitting: '🐶 Dog Sitting',
 }
 
 const eventTypeIcon: Record<EventRequest['eventType'], string> = {
   walk: '🚶',
   group_walk: '👥',
+  dog_sitting: '🐶',
 }
 
-export const EventItem = ({ event }: EventItemProps) => (
-  <li className="flex gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm">
+export const EventItem = ({ event, onClick }: EventItemProps) => (
+  <li
+    className="flex cursor-pointer gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm transition-colors hover:bg-[var(--color-bg)]"
+    onClick={() => {
+      onClick?.(event.id)
+    }}
+  >
     {/* Icon */}
     <div
       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl"

@@ -1,6 +1,6 @@
 import type { EntityId, SoftDelete, TimestampIso } from './common'
 
-export type EventType = 'walk' | 'group_walk'
+export type EventType = 'walk' | 'group_walk' | 'dog_sitting'
 
 export type EventRequestStatus = 'open' | 'matched' | 'cancelled'
 
@@ -33,4 +33,27 @@ export type EventPlan = SoftDelete & {
   readonly meetingPoint: string
   readonly status: EventPlanStatus
   readonly createdAt: TimestampIso
+}
+
+export type EventInterest = {
+  readonly id: EntityId
+  readonly eventRequestId: EntityId
+  readonly userId: EntityId
+  readonly message: string | null
+  readonly createdAt: TimestampIso
+}
+
+export type EventInterestedUser = {
+  readonly id: EntityId
+  readonly userId: EntityId
+  readonly displayName: string
+  readonly avatarUrl: string | null
+  readonly message: string | null
+  readonly createdAt: TimestampIso
+}
+
+export type EventRequestDetail = EventRequest & {
+  readonly isOwner: boolean
+  readonly hasShownInterest: boolean
+  readonly interestsCount: number
 }
