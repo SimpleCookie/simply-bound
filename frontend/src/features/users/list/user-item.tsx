@@ -2,16 +2,24 @@ import type { PublicUserProfile } from '@simply-bound/shared'
 
 type UserItemProps = {
   readonly user: PublicUserProfile
+  readonly onViewProfile?: (userId: string) => void
 }
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=300&q=75'
 
-export const UserItem = ({ user }: UserItemProps) => {
+export const UserItem = ({ user, onViewProfile }: UserItemProps) => {
   const details = [user.age ? `${String(user.age)}` : null, user.gender]
     .filter((d): d is string => Boolean(d))
 
+  const isClickable = Boolean(onViewProfile)
+
   return (
-    <li className="group relative overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm transition-shadow hover:shadow-md">
+    <li
+      className={`group relative overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm transition-shadow hover:shadow-md ${isClickable ? 'cursor-pointer' : ''}`}
+      onClick={() => {
+        onViewProfile?.(user.id)
+      }}
+    >
       {/* Photo */}
       <div className="relative aspect-square w-full overflow-hidden bg-[var(--color-border)]">
         <img

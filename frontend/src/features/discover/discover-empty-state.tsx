@@ -6,7 +6,7 @@ type DiscoverEmptyStateProps = {
 }
 
 export const DiscoverEmptyState = ({ onResetFilters }: DiscoverEmptyStateProps) => (
-  <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+  <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
     <div className="text-6xl">🐾</div>
     <h2 className="text-xl font-semibold text-[var(--color-text)]">No matches for these filters</h2>
     <HelperText variant="muted">Try wider age range or disable education preference.</HelperText>

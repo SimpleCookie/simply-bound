@@ -37,16 +37,6 @@ export const DiscoverView = () => {
     return ageMatch && genderMatch && educationMatch
   })
 
-  if (filtered.length === 0) {
-    return (
-      <DiscoverEmptyState
-        onResetFilters={() => {
-          filtersDispatch({ type: 'reset' })
-        }}
-      />
-    )
-  }
-
   return (
     <div className="space-y-4 px-4 py-4">
       <SurfaceCard padded="sm">
@@ -60,17 +50,25 @@ export const DiscoverView = () => {
         {filtered.length} {filtered.length === 1 ? 'person' : 'people'} match your values and filters
       </p>
 
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {filtered.map((user) => (
-          <DiscoverUserGridItem
-            key={user.id}
-            user={user}
-            onViewProfile={(userId) => {
-              void navigate({ to: '/discover/$userId', params: { userId } })
-            }}
-          />
-        ))}
-      </ul>
+      {filtered.length === 0 ? (
+        <DiscoverEmptyState
+          onResetFilters={() => {
+            filtersDispatch({ type: 'reset' })
+          }}
+        />
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {filtered.map((user) => (
+            <DiscoverUserGridItem
+              key={user.id}
+              user={user}
+              onViewProfile={(userId) => {
+                void navigate({ to: '/discover/$userId', params: { userId } })
+              }}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

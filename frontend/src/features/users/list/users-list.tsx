@@ -3,7 +3,11 @@ import { apiClient } from '@/app/api/client'
 import { UserItem } from './user-item'
 import { UsersListErrorState } from './users-list-error-state'
 
-export const UsersList = () => {
+type UsersListProps = {
+  readonly onViewProfile?: (userId: string) => void
+}
+
+export const UsersList = ({ onViewProfile }: UsersListProps) => {
   const usersQuery = useQuery({
     queryKey: ['users', 'list'],
     queryFn: () => apiClient.users.list(undefined, 20),
@@ -33,7 +37,7 @@ export const UsersList = () => {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {usersQuery.data.items.map((user) => (
-        <UserItem key={user.id} user={user} />
+        <UserItem key={user.id} user={user} onViewProfile={onViewProfile} />
       ))}
     </ul>
   )
