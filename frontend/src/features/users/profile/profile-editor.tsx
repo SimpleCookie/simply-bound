@@ -87,16 +87,15 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
           inputClass={inputClass}
           displayName={formState.displayName}
           bio={formState.bio}
-          avatarUrl={formState.avatarUrl}
           onDisplayNameChange={(value) => { formDispatch({ type: 'setDisplayName', value }) }}
           onBioChange={(value) => { formDispatch({ type: 'setBio', value }) }}
-          onAvatarUrlChange={(value) => { formDispatch({ type: 'setAvatarUrl', value }) }}
         />
 
         <ProfileEditorGalleryField
           inputClass={inputClass}
           newPhotoUrl={formState.newPhotoUrl}
           photoUrls={formState.photoUrls}
+          avatarUrl={formState.avatarUrl}
           uploadError={formState.uploadError}
           onNewPhotoUrlChange={(value) => { formDispatch({ type: 'setNewPhotoUrl', value }) }}
           onAddPhotoUrl={() => {
@@ -105,6 +104,9 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
               return
             }
             formDispatch({ type: 'appendPhotoUrl', value: trimmed })
+            if (!formState.avatarUrl) {
+              formDispatch({ type: 'setAvatarUrl', value: trimmed })
+            }
             formDispatch({ type: 'setNewPhotoUrl', value: '' })
           }}
           onUploadPhoto={async (file) => {
@@ -112,11 +114,22 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
               const dataUrl = await readFileAsDataUrl(file)
               formDispatch({ type: 'setUploadError', value: null })
               formDispatch({ type: 'appendPhotoUrl', value: dataUrl })
+              if (!formState.avatarUrl) {
+                formDispatch({ type: 'setAvatarUrl', value: dataUrl })
+              }
             } catch {
               formDispatch({ type: 'setUploadError', value: 'Could not upload image' })
             }
           }}
-          onRemovePhotoUrlAt={(index) => { formDispatch({ type: 'removePhotoUrlAt', value: index }) }}
+          onSetAvatarUrl={(value) => { formDispatch({ type: 'setAvatarUrl', value }) }}
+          onRemovePhotoUrlAt={(index) => {
+            const removingUrl = formState.photoUrls[index]
+            if (removingUrl && formState.avatarUrl === removingUrl) {
+              const remainingPhotoUrls = formState.photoUrls.filter((_, itemIndex) => itemIndex !== index)
+              formDispatch({ type: 'setAvatarUrl', value: remainingPhotoUrls[0] ?? '' })
+            }
+            formDispatch({ type: 'removePhotoUrlAt', value: index })
+          }}
         />
 
         <ProfileEditorDemographicsFields

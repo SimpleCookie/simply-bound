@@ -4,20 +4,16 @@ type ProfileEditorBasicFieldsProps = {
   readonly inputClass: string
   readonly displayName: string
   readonly bio: string
-  readonly avatarUrl: string
   readonly onDisplayNameChange: (value: string) => void
   readonly onBioChange: (value: string) => void
-  readonly onAvatarUrlChange: (value: string) => void
 }
 
 export const ProfileEditorBasicFields = ({
   inputClass,
   displayName,
   bio,
-  avatarUrl,
   onDisplayNameChange,
   onBioChange,
-  onAvatarUrlChange,
 }: ProfileEditorBasicFieldsProps) => (
   <>
     <div>
@@ -40,14 +36,5 @@ export const ProfileEditorBasicFields = ({
       />
     </div>
 
-    <div>
-      <FormFieldLabel>Main photo URL</FormFieldLabel>
-      <input
-        className={inputClass}
-        value={avatarUrl}
-        onChange={(event) => { onAvatarUrlChange(event.target.value) }}
-        placeholder="https://…"
-      />
-    </div>
   </>
 )

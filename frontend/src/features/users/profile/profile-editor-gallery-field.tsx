@@ -4,10 +4,12 @@ type ProfileEditorGalleryFieldProps = {
   readonly inputClass: string
   readonly newPhotoUrl: string
   readonly photoUrls: readonly string[]
+  readonly avatarUrl: string
   readonly uploadError: string | null
   readonly onNewPhotoUrlChange: (value: string) => void
   readonly onAddPhotoUrl: () => void
   readonly onUploadPhoto: (file: File) => Promise<void>
+  readonly onSetAvatarUrl: (value: string) => void
   readonly onRemovePhotoUrlAt: (index: number) => void
 }
 
@@ -15,10 +17,12 @@ export const ProfileEditorGalleryField = ({
   inputClass,
   newPhotoUrl,
   photoUrls,
+  avatarUrl,
   uploadError,
   onNewPhotoUrlChange,
   onAddPhotoUrl,
   onUploadPhoto,
+  onSetAvatarUrl,
   onRemovePhotoUrlAt,
 }: ProfileEditorGalleryFieldProps) => (
   <div>
@@ -69,6 +73,11 @@ export const ProfileEditorGalleryField = ({
                 alt={`Photo ${String(index + 1)}`}
                 className="h-24 w-full object-cover"
               />
+              {avatarUrl === url && (
+                <span className="absolute left-1 top-1 rounded bg-[var(--color-accent)] px-2 py-1 text-[10px] font-medium text-white">
+                  Main
+                </span>
+              )}
               <button
                 type="button"
                 className="absolute right-1 top-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white"
@@ -78,6 +87,17 @@ export const ProfileEditorGalleryField = ({
               >
                 Remove
               </button>
+              {avatarUrl !== url && (
+                <button
+                  type="button"
+                  className="absolute bottom-1 left-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white"
+                  onClick={() => {
+                    onSetAvatarUrl(url)
+                  }}
+                >
+                  Set as main
+                </button>
+              )}
             </li>
           ))}
         </ul>
