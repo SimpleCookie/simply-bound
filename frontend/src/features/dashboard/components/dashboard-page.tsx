@@ -3,13 +3,13 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { apiClient } from '@/app/api/client'
 import { ThemeToggle } from '@/app/theme/theme-toggle'
+import { DiscoverView } from '@/features/discover/components/discover-view'
 import { MessagesList } from '@/features/messaging/components/messages-list'
 import { ProfileEditor } from '@/features/users/components/profile-editor'
 import { UsersList } from '@/features/users/components/users-list'
 import { EventsList } from '@/features/events/components/events-list'
 import { BottomNav } from './bottom-nav'
 import type { Tab } from './bottom-nav'
-import { DiscoverView } from './discover-view'
 
 const staticConversationId: string | null = null
 
