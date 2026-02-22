@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { User } from '@simply-bound/shared'
-import { useMemo, useState } from 'react'
+import { useMemo, useReducer } from 'react'
 import { apiClient } from '@/app/api/client'
+import { createProfileEditorInitialState, profileEditorReducer } from './profile-editor-reducer'
 
 type ProfileEditorProps = {
   readonly user: User
@@ -35,30 +36,22 @@ const readFileAsDataUrl = (file: File): Promise<string> =>
 export const ProfileEditor = ({ user }: ProfileEditorProps) => {
   const queryClient = useQueryClient()
 
-  const [displayName, setDisplayName] = useState(user.displayName)
-  const [bio, setBio] = useState(user.bio ?? '')
-  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? '')
-  const [photoUrls, setPhotoUrls] = useState<string[]>([...(user.photoUrls ?? [])])
-  const [newPhotoUrl, setNewPhotoUrl] = useState('')
-  const [ageText, setAgeText] = useState(user.age ? String(user.age) : '')
-  const [gender, setGender] = useState(user.gender ?? '')
-  const [education, setEducation] = useState(user.education ?? '')
-  const [uploadError, setUploadError] = useState<string | null>(null)
+  const [formState, formDispatch] = useReducer(profileEditorReducer, user, createProfileEditorInitialState)
 
-  const parsedPhotoUrls = useMemo(() => photoUrls.filter((url) => url.trim().length > 0), [photoUrls])
+  const parsedPhotoUrls = useMemo(() => formState.photoUrls.filter((url) => url.trim().length > 0), [formState.photoUrls])
 
   const updateMutation = useMutation({
     mutationFn: () => {
-      const parsedAge = ageText.trim().length > 0 ? Number(ageText) : null
+      const parsedAge = formState.ageText.trim().length > 0 ? Number(formState.ageText) : null
 
       return apiClient.users.updateMe({
-        displayName: displayName.trim(),
-        bio: toNullable(bio),
-        avatarUrl: toNullable(avatarUrl),
+        displayName: formState.displayName.trim(),
+        bio: toNullable(formState.bio),
+        avatarUrl: toNullable(formState.avatarUrl),
         photoUrls: parsedPhotoUrls,
         age: Number.isNaN(parsedAge) ? null : parsedAge,
-        gender: toNullable(gender),
-        education: toNullable(education),
+        gender: toNullable(formState.gender),
+        education: toNullable(formState.education),
       })
     },
     onSuccess: () => {
@@ -76,17 +69,17 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
       }}
     >
       {/* Avatar preview */}
-      {avatarUrl && (
+      {formState.avatarUrl && (
         <div className="flex items-center gap-4">
           <img
-            src={avatarUrl}
+            src={formState.avatarUrl}
             alt="Avatar preview"
             className="h-20 w-20 rounded-full border-2 border-[var(--color-border)] object-cover"
           />
           <div>
-            <p className="text-sm font-medium text-[var(--color-text)]">{displayName || 'Your name'}</p>
+            <p className="text-sm font-medium text-[var(--color-text)]">{formState.displayName || 'Your name'}</p>
             <p className="text-xs text-[var(--color-text-muted)]">
-              {[ageText, gender, education].filter(Boolean).join(' · ') || 'Add details below'}
+              {[formState.ageText, formState.gender, formState.education].filter(Boolean).join(' · ') || 'Add details below'}
             </p>
           </div>
         </div>
@@ -99,8 +92,8 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
           </label>
           <input
             className={inputClass}
-            value={displayName}
-            onChange={(e) => { setDisplayName(e.target.value) }}
+            value={formState.displayName}
+            onChange={(e) => { formDispatch({ type: 'setDisplayName', value: e.target.value }) }}
             placeholder="Your name"
           />
         </div>
@@ -111,8 +104,8 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
           </label>
           <textarea
             className={`${inputClass} min-h-24 resize-none`}
-            value={bio}
-            onChange={(e) => { setBio(e.target.value) }}
+            value={formState.bio}
+            onChange={(e) => { formDispatch({ type: 'setBio', value: e.target.value }) }}
             placeholder="Tell people about yourself…"
           />
         </div>
@@ -123,8 +116,8 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
           </label>
           <input
             className={inputClass}
-            value={avatarUrl}
-            onChange={(e) => { setAvatarUrl(e.target.value) }}
+            value={formState.avatarUrl}
+            onChange={(e) => { formDispatch({ type: 'setAvatarUrl', value: e.target.value }) }}
             placeholder="https://…"
           />
         </div>
@@ -138,20 +131,20 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
             <div className="flex gap-2">
               <input
                 className={inputClass}
-                value={newPhotoUrl}
-                onChange={(e) => { setNewPhotoUrl(e.target.value) }}
+                value={formState.newPhotoUrl}
+                onChange={(e) => { formDispatch({ type: 'setNewPhotoUrl', value: e.target.value }) }}
                 placeholder="Paste photo URL and add"
               />
               <button
                 type="button"
                 className="shrink-0 rounded-lg border border-[var(--color-border)] px-3 text-sm"
                 onClick={() => {
-                  const trimmed = newPhotoUrl.trim()
+                  const trimmed = formState.newPhotoUrl.trim()
                   if (!trimmed) {
                     return
                   }
-                  setPhotoUrls((prev) => [...prev, trimmed])
-                  setNewPhotoUrl('')
+                  formDispatch({ type: 'appendPhotoUrl', value: trimmed })
+                  formDispatch({ type: 'setNewPhotoUrl', value: '' })
                 }}
               >
                 Add
@@ -170,24 +163,24 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
                   const file = files[0]
                   void readFileAsDataUrl(file)
                     .then((dataUrl) => {
-                      setUploadError(null)
-                      setPhotoUrls((prev) => [...prev, dataUrl])
+                      formDispatch({ type: 'setUploadError', value: null })
+                      formDispatch({ type: 'appendPhotoUrl', value: dataUrl })
                     })
                     .catch(() => {
-                      setUploadError('Could not upload image')
+                      formDispatch({ type: 'setUploadError', value: 'Could not upload image' })
                     })
                 }}
               />
               <span className="text-xs text-[var(--color-text-muted)]">Upload from device</span>
             </div>
 
-            {uploadError && (
-              <p className="text-xs text-[var(--color-danger)]">{uploadError}</p>
+            {formState.uploadError && (
+              <p className="text-xs text-[var(--color-danger)]">{formState.uploadError}</p>
             )}
 
-            {photoUrls.length > 0 ? (
+            {formState.photoUrls.length > 0 ? (
               <ul className="grid grid-cols-3 gap-2">
-                {photoUrls.map((url, index) => (
+                {formState.photoUrls.map((url, index) => (
                   <li key={`${url.slice(0, 32)}-${String(index)}`} className="relative overflow-hidden rounded-lg border border-[var(--color-border)]">
                     <img
                       src={url}
@@ -198,7 +191,7 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
                       type="button"
                       className="absolute right-1 top-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white"
                       onClick={() => {
-                        setPhotoUrls((prev) => prev.filter((_, i) => i !== index))
+                        formDispatch({ type: 'removePhotoUrlAt', value: index })
                       }}
                     >
                       Remove
@@ -222,8 +215,8 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
               type="number"
               min={18}
               max={100}
-              value={ageText}
-              onChange={(e) => { setAgeText(e.target.value) }}
+              value={formState.ageText}
+              onChange={(e) => { formDispatch({ type: 'setAgeText', value: e.target.value }) }}
               placeholder="25"
             />
           </div>
@@ -234,8 +227,8 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
             </label>
             <input
               className={inputClass}
-              value={gender}
-              onChange={(e) => { setGender(e.target.value) }}
+              value={formState.gender}
+              onChange={(e) => { formDispatch({ type: 'setGender', value: e.target.value }) }}
               placeholder="e.g. Woman"
             />
           </div>
@@ -246,8 +239,8 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
             </label>
             <input
               className={inputClass}
-              value={education}
-              onChange={(e) => { setEducation(e.target.value) }}
+              value={formState.education}
+              onChange={(e) => { formDispatch({ type: 'setEducation', value: e.target.value }) }}
               placeholder="e.g. BSc"
             />
           </div>
