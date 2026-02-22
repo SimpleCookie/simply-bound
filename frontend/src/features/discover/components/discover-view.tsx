@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useReducer } from 'react'
 import { apiClient } from '@/app/api/client'
+import { SurfaceCard } from '@/components/ui/surface-card'
 import { DiscoverEmptyState } from './discover-empty-state'
 import { DiscoverErrorState } from './discover-error-state'
 import { DiscoverFilters } from './discover-filters'
@@ -48,12 +49,12 @@ export const DiscoverView = () => {
 
   return (
     <div className="space-y-4 px-4 py-4">
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+      <SurfaceCard padded="sm">
         <p className="text-sm font-medium text-[var(--color-text)]">Intentional dating discover</p>
         <p className="text-xs text-[var(--color-text-muted)]">Find meaningful friend or partner connections around shared dog-friendly life.</p>
 
         <DiscoverFilters state={filtersState} dispatch={filtersDispatch} />
-      </div>
+      </SurfaceCard>
 
       <p className="text-xs text-[var(--color-text-muted)]">
         {filtered.length} {filtered.length === 1 ? 'person' : 'people'} match your values and filters

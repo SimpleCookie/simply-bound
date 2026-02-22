@@ -1,13 +1,17 @@
 import type { ButtonHTMLAttributes } from 'react'
+import { Button } from './button'
 
 type PrimaryGradientButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 
 export const PrimaryGradientButton = ({ className, style, children, ...props }: PrimaryGradientButtonProps) => (
-  <button
+  <Button
     {...props}
-    className={`w-full rounded-xl py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-60 ${className ?? ''}`}
-    style={{ background: 'var(--gradient-brand)', ...style }}
+    variant="primary"
+    size="md"
+    fullWidth
+    className={`rounded-xl py-3 font-semibold ${className ?? ''}`}
+    style={style}
   >
     {children}
-  </button>
+  </Button>
 )

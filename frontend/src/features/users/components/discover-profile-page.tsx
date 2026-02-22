@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { apiClient } from '@/app/api/client'
+import { Button } from '@/components/ui/button'
+import { SurfaceCard } from '@/components/ui/surface-card'
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&q=80'
 
@@ -24,12 +26,13 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
     return (
       <div className="mx-auto max-w-3xl space-y-3 p-4">
         <p className="text-sm text-[var(--color-danger)]">Could not load profile.</p>
-        <button
-          className="rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm"
+        <Button
+          variant="outline"
+          size="md"
           onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
         >
           Back to Discover
-        </button>
+        </Button>
       </div>
     )
   }
@@ -42,12 +45,13 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
     return (
       <div className="mx-auto max-w-3xl space-y-3 p-4">
         <p className="text-sm text-[var(--color-danger)]">Profile not found.</p>
-        <button
-          className="rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm"
+        <Button
+          variant="outline"
+          size="md"
           onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
         >
           Back to Discover
-        </button>
+        </Button>
       </div>
     )
   }
@@ -56,14 +60,16 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <button
-        className="text-xs text-[var(--color-text-muted)] underline"
+      <Button
+        variant="ghost"
+        size="sm"
+        className="rounded-none p-0"
         onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
       >
         ← Back to Discover
-      </button>
+      </Button>
 
-      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+      <SurfaceCard as="section">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <img
@@ -93,19 +99,17 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
             {user.bio && <p><span className="font-medium text-[var(--color-text)]">Bio:</span> {user.bio}</p>}
           </div>
         </div>
-      </section>
+      </SurfaceCard>
 
       <div className="flex items-center justify-end gap-2 pb-2">
-        <button
-          type="button"
-          className="rounded-lg px-4 py-2 text-sm font-medium text-white"
-          style={{ background: 'var(--gradient-brand)' }}
-        >
+        <Button type="button" variant="primary" size="md">
           Like
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)] disabled:opacity-50"
+          variant="outline"
+          size="md"
+          className="disabled:opacity-50"
           disabled={!hasNext}
           onClick={() => {
             if (!hasNext) {
@@ -116,7 +120,7 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
           }}
         >
           Next
-        </button>
+        </Button>
       </div>
     </div>
   )

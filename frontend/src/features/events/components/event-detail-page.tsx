@@ -4,6 +4,12 @@ import type { EventType } from '@simply-bound/shared'
 import dayjs from 'dayjs'
 import { useEffect, useReducer, useState } from 'react'
 import { apiClient } from '@/app/api/client'
+import { Button } from '@/components/ui/button'
+import { FormFieldLabel } from '@/components/ui/form-field-label'
+import { SelectInput } from '@/components/ui/select-input'
+import { SurfaceCard } from '@/components/ui/surface-card'
+import { TextArea } from '@/components/ui/text-area'
+import { TextInput } from '@/components/ui/text-input'
 import { defaultEventDetailEditState, eventDetailEditReducer } from './event-detail-edit-reducer'
 
 type EventDetailPageProps = {
@@ -74,12 +80,13 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
     return (
       <div className="mx-auto max-w-lg space-y-3 p-4">
         <p className="text-sm text-[var(--color-danger)]">Failed to load event details.</p>
-        <button
-          className="rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm"
+        <Button
+          variant="outline"
+          size="md"
           onClick={() => { void navigate({ to: '/', search: { tab: 'events' } }) }}
         >
           Back
-        </button>
+        </Button>
       </div>
     )
   }
@@ -88,14 +95,16 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 p-4">
-      <button
-        className="text-xs text-[var(--color-text-muted)] underline"
+      <Button
+        variant="ghost"
+        size="sm"
+        className="rounded-none p-0"
         onClick={() => { void navigate({ to: '/', search: { tab: 'events' } }) }}
       >
         ← Back to Events
-      </button>
+      </Button>
 
-      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+      <SurfaceCard as="section">
         <h2 className="text-lg font-semibold text-[var(--color-text)]">Event details</h2>
         <div className="mt-3 grid gap-1 text-sm text-[var(--color-text-muted)]">
           <p><span className="font-medium text-[var(--color-text)]">Type:</span> {event.eventType}</p>
@@ -105,107 +114,105 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
           <p><span className="font-medium text-[var(--color-text)]">Interested:</span> {String(event.interestsCount)}</p>
           {event.notes && <p className="pt-1">{event.notes}</p>}
         </div>
-      </section>
+      </SurfaceCard>
 
       {!event.isOwner && (
-        <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <SurfaceCard as="section" className="space-y-2">
           <p className="text-sm font-medium text-[var(--color-text)]">Show interest</p>
-          <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="interest-message">Message</label>
-          <textarea
+          <FormFieldLabel htmlFor="interest-message" uppercase={false} className="mb-0">Message</FormFieldLabel>
+          <TextArea
             id="interest-message"
             value={interestMessage}
             onChange={(evt) => { setInterestMessage(evt.target.value) }}
             maxLength={400}
             placeholder="Optional message to event owner"
-            className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
           />
-          <button
-            className="rounded-xl px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            style={{ background: 'var(--gradient-brand)' }}
+          <Button
+            variant="primary"
+            size="md"
+            className="rounded-xl"
             disabled={showInterestMutation.isPending}
             onClick={() => { void showInterestMutation.mutateAsync() }}
           >
             {event.hasShownInterest ? 'Update Interest' : 'Show Interest'}
-          </button>
-        </section>
+          </Button>
+        </SurfaceCard>
       )}
 
       {event.isOwner && (
         <>
-          <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <SurfaceCard as="section" className="space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-[var(--color-text)]">Edit event</p>
               {!editState.isEditing && (
-                <button
-                  className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text)]"
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => { editDispatch({ type: 'startEditing' }) }}
                 >
                   Edit
-                </button>
+                </Button>
               )}
             </div>
 
             {editState.isEditing && (
               <>
-                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-event-type">Event type</label>
-                <select
+                <FormFieldLabel htmlFor="edit-event-type" uppercase={false} className="mb-0">Event type</FormFieldLabel>
+                <SelectInput
                   id="edit-event-type"
                   value={editState.editEventType}
                   onChange={(evt) => { editDispatch({ type: 'setEditEventType', value: evt.target.value as EventType }) }}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                 >
                   <option value="walk">Walk</option>
                   <option value="group_walk">Group walk</option>
                   <option value="dog_sitting">Dog sitting</option>
-                </select>
+                </SelectInput>
 
-                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-city">City</label>
-                <input
+                <FormFieldLabel htmlFor="edit-city" uppercase={false} className="mb-0">City</FormFieldLabel>
+                <TextInput
                   id="edit-city"
                   value={editState.editCity}
                   onChange={(evt) => { editDispatch({ type: 'setEditCity', value: evt.target.value }) }}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                 />
 
-                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-requested-at">Date & time</label>
-                <input
+                <FormFieldLabel htmlFor="edit-requested-at" uppercase={false} className="mb-0">Date & time</FormFieldLabel>
+                <TextInput
                   id="edit-requested-at"
                   type="datetime-local"
                   value={editState.editRequestedAt}
                   onChange={(evt) => { editDispatch({ type: 'setEditRequestedAt', value: evt.target.value }) }}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                 />
 
-                <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-notes">Notes</label>
-                <textarea
+                <FormFieldLabel htmlFor="edit-notes" uppercase={false} className="mb-0">Notes</FormFieldLabel>
+                <TextArea
                   id="edit-notes"
                   value={editState.editNotes}
                   onChange={(evt) => { editDispatch({ type: 'setEditNotes', value: evt.target.value }) }}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                   maxLength={500}
                 />
 
                 <div className="flex items-center gap-2">
-                  <button
-                    className="rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                    style={{ background: 'var(--gradient-brand)' }}
+                  <Button
+                    variant="primary"
+                    size="md"
                     disabled={updateEventMutation.isPending || !editState.editCity || !editState.editRequestedAt}
                     onClick={() => { void updateEventMutation.mutateAsync() }}
                   >
                     Save changes
-                  </button>
-                  <button
-                    className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)]"
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="md"
                     onClick={() => { editDispatch({ type: 'stopEditing' }) }}
                   >
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
-          </section>
+          </SurfaceCard>
 
-          <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <SurfaceCard as="section" className="space-y-2">
             <p className="text-sm font-medium text-[var(--color-text)]">Interested users</p>
             {interestedUsersQuery.isLoading && <p className="text-sm text-[var(--color-text-muted)]">Loading...</p>}
             {interestedUsersQuery.data && interestedUsersQuery.data.items.length === 0 && (
@@ -221,7 +228,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
                 ))}
               </ul>
             )}
-          </section>
+          </SurfaceCard>
         </>
       )}
     </div>
