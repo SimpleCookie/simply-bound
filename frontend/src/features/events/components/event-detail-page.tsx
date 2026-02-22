@@ -2,8 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { EventType } from '@simply-bound/shared'
 import dayjs from 'dayjs'
-import { useEffect, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { apiClient } from '@/app/api/client'
+import { defaultEventDetailEditState, eventDetailEditReducer } from './event-detail-edit-reducer'
 
 type EventDetailPageProps = {
   readonly eventId: string
@@ -13,11 +14,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [interestMessage, setInterestMessage] = useState('')
-  const [editEventType, setEditEventType] = useState<EventType>('walk')
-  const [editCity, setEditCity] = useState('')
-  const [editNotes, setEditNotes] = useState('')
-  const [editRequestedAt, setEditRequestedAt] = useState('')
-  const [isEditing, setIsEditing] = useState(false)
+  const [editState, editDispatch] = useReducer(eventDetailEditReducer, defaultEventDetailEditState)
 
   const detailQuery = useQuery({
     queryKey: ['events', 'request', eventId],
@@ -34,10 +31,15 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
     if (!detailQuery.data) {
       return
     }
-    setEditEventType(detailQuery.data.eventType)
-    setEditCity(detailQuery.data.city)
-    setEditNotes(detailQuery.data.notes ?? '')
-    setEditRequestedAt(dayjs(detailQuery.data.requestedAt).format('YYYY-MM-DDTHH:mm'))
+    editDispatch({
+      type: 'hydrateFromEvent',
+      value: {
+        eventType: detailQuery.data.eventType,
+        city: detailQuery.data.city,
+        notes: detailQuery.data.notes ?? '',
+        requestedAt: dayjs(detailQuery.data.requestedAt).format('YYYY-MM-DDTHH:mm'),
+      },
+    })
   }, [detailQuery.data])
 
   const showInterestMutation = useMutation({
@@ -50,13 +52,13 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
 
   const updateEventMutation = useMutation({
     mutationFn: () => apiClient.events.updateRequest(eventId, {
-      eventType: editEventType,
-      city: editCity,
-      notes: editNotes.trim() || null,
-      requestedAt: new Date(editRequestedAt).toISOString(),
+      eventType: editState.editEventType,
+      city: editState.editCity,
+      notes: editState.editNotes.trim() || null,
+      requestedAt: new Date(editState.editRequestedAt).toISOString(),
     }),
     onSuccess: async () => {
-      setIsEditing(false)
+      editDispatch({ type: 'stopEditing' })
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['events', 'requests'] }),
         queryClient.invalidateQueries({ queryKey: ['events', 'request', eventId] }),
@@ -133,23 +135,23 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
           <section className="space-y-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-[var(--color-text)]">Edit event</p>
-              {!isEditing && (
+              {!editState.isEditing && (
                 <button
                   className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text)]"
-                  onClick={() => { setIsEditing(true) }}
+                  onClick={() => { editDispatch({ type: 'startEditing' }) }}
                 >
                   Edit
                 </button>
               )}
             </div>
 
-            {isEditing && (
+            {editState.isEditing && (
               <>
                 <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-event-type">Event type</label>
                 <select
                   id="edit-event-type"
-                  value={editEventType}
-                  onChange={(evt) => { setEditEventType(evt.target.value as EventType) }}
+                  value={editState.editEventType}
+                  onChange={(evt) => { editDispatch({ type: 'setEditEventType', value: evt.target.value as EventType }) }}
                   className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                 >
                   <option value="walk">Walk</option>
@@ -160,8 +162,8 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
                 <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-city">City</label>
                 <input
                   id="edit-city"
-                  value={editCity}
-                  onChange={(evt) => { setEditCity(evt.target.value) }}
+                  value={editState.editCity}
+                  onChange={(evt) => { editDispatch({ type: 'setEditCity', value: evt.target.value }) }}
                   className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                 />
 
@@ -169,16 +171,16 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
                 <input
                   id="edit-requested-at"
                   type="datetime-local"
-                  value={editRequestedAt}
-                  onChange={(evt) => { setEditRequestedAt(evt.target.value) }}
+                  value={editState.editRequestedAt}
+                  onChange={(evt) => { editDispatch({ type: 'setEditRequestedAt', value: evt.target.value }) }}
                   className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                 />
 
                 <label className="text-xs font-medium text-[var(--color-text-muted)]" htmlFor="edit-notes">Notes</label>
                 <textarea
                   id="edit-notes"
-                  value={editNotes}
-                  onChange={(evt) => { setEditNotes(evt.target.value) }}
+                  value={editState.editNotes}
+                  onChange={(evt) => { editDispatch({ type: 'setEditNotes', value: evt.target.value }) }}
                   className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
                   maxLength={500}
                 />
@@ -187,14 +189,14 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
                   <button
                     className="rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
                     style={{ background: 'var(--gradient-brand)' }}
-                    disabled={updateEventMutation.isPending || !editCity || !editRequestedAt}
+                    disabled={updateEventMutation.isPending || !editState.editCity || !editState.editRequestedAt}
                     onClick={() => { void updateEventMutation.mutateAsync() }}
                   >
                     Save changes
                   </button>
                   <button
                     className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)]"
-                    onClick={() => { setIsEditing(false) }}
+                    onClick={() => { editDispatch({ type: 'stopEditing' }) }}
                   >
                     Cancel
                   </button>
