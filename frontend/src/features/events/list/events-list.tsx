@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import dayjs from 'dayjs'
 import type { EventType } from '@simply-bound/shared'
 import { apiClient } from '@/app/api/client'
 import { EventItem } from './event-item'
@@ -18,6 +19,7 @@ const filterLabels: Record<EventTypeFilter, string> = {
 
 export const EventsList = () => {
   const [filter, setFilter] = useState<EventTypeFilter>('all')
+  const [showExpired, setShowExpired] = useState(false)
   const navigate = useNavigate()
 
   const query = useQuery({
@@ -30,17 +32,33 @@ export const EventsList = () => {
     queryFn: () => apiClient.users.me(),
   })
 
-  const filtered = query.data?.items.filter(
-    (e) => {
+  const now = dayjs()
+
+  const filtered = query.data?.items
+    .filter((event) => {
+      if (!showExpired && dayjs(event.requestedAt).isBefore(now)) {
+        return false
+      }
+
       if (filter === 'all') {
-        return e.requesterUserId !== meQuery.data?.id
+        return event.requesterUserId !== meQuery.data?.id
       }
       if (filter === 'mine') {
-        return e.requesterUserId === meQuery.data?.id
+        return event.requesterUserId === meQuery.data?.id
       }
-      return e.eventType === filter
-    },
-  ) ?? []
+      return event.eventType === filter
+    })
+    .sort((firstEvent, secondEvent) => {
+      const firstTime = dayjs(firstEvent.requestedAt).valueOf()
+      const secondTime = dayjs(secondEvent.requestedAt).valueOf()
+
+      if (firstTime !== secondTime) {
+        return secondTime - firstTime
+      }
+
+      return secondEvent.id.localeCompare(firstEvent.id)
+    })
+    ?? []
 
   return (
     <div className="px-4 pt-4 space-y-4">
@@ -75,6 +93,18 @@ export const EventsList = () => {
         ))}
       </div>
 
+      <label className="inline-flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+        <input
+          type="checkbox"
+          className="h-4 w-4 rounded border-[var(--color-border)]"
+          checked={showExpired}
+          onChange={(event) => {
+            setShowExpired(event.target.checked)
+          }}
+        />
+        Show expired events
+      </label>
+
       {/* List */}
       {query.isLoading && (
         <div className="space-y-3">
@@ -106,6 +136,7 @@ export const EventsList = () => {
             <EventItem
               key={event.id}
               event={event}
+              isExpired={dayjs(event.requestedAt).isBefore(now)}
               isOwner={event.requesterUserId === meQuery.data?.id}
               onClick={(eventId) => {
                 void navigate({ to: '/events/$eventId', params: { eventId } })

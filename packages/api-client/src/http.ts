@@ -71,5 +71,9 @@ export const createHttpClient = (config: ApiClientConfig) => {
         method: 'PUT',
         body: body ? JSON.stringify(body) : null,
       }),
+    delete: <T>(path: string): Promise<T> =>
+      request<T>(path, {
+        method: 'DELETE',
+      }),
   }
 }

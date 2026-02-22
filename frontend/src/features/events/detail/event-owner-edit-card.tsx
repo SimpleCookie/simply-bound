@@ -13,6 +13,7 @@ type EventOwnerEditCardProps = {
   readonly editRequestedAt: string
   readonly editNotes: string
   readonly isSaving: boolean
+  readonly isDeleting: boolean
   readonly onStartEditing: () => void
   readonly onStopEditing: () => void
   readonly onEditEventTypeChange: (value: EventType) => void
@@ -20,6 +21,7 @@ type EventOwnerEditCardProps = {
   readonly onEditRequestedAtChange: (value: string) => void
   readonly onEditNotesChange: (value: string) => void
   readonly onSave: () => void
+  readonly onDelete: () => void
 }
 
 export const EventOwnerEditCard = ({
@@ -29,6 +31,7 @@ export const EventOwnerEditCard = ({
   editRequestedAt,
   editNotes,
   isSaving,
+  isDeleting,
   onStartEditing,
   onStopEditing,
   onEditEventTypeChange,
@@ -36,12 +39,24 @@ export const EventOwnerEditCard = ({
   onEditRequestedAtChange,
   onEditNotesChange,
   onSave,
+  onDelete,
 }: EventOwnerEditCardProps) => (
   <SurfaceCard as="section" className="space-y-2">
     <div className="flex items-center justify-between">
       <p className="text-sm font-medium text-[var(--color-text)]">Edit event</p>
       {!isEditing && (
-        <Button variant="outline" size="sm" onClick={onStartEditing}>Edit</Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={onStartEditing}>Edit</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-[var(--color-danger)] text-[var(--color-danger)]"
+            disabled={isDeleting}
+            onClick={onDelete}
+          >
+            {isDeleting ? 'Deleting…' : 'Delete'}
+          </Button>
+        </div>
       )}
     </div>
 

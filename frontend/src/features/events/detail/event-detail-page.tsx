@@ -23,6 +23,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
     editDispatch,
     showInterestMutation,
     updateEventMutation,
+    deleteEventMutation,
   } = useEventDetailController(eventId)
 
   if (detailQuery.isLoading) {
@@ -34,6 +35,16 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
   }
 
   const event = detailQuery.data
+
+  const onDelete = async () => {
+    const shouldDelete = window.confirm('Delete this event? This cannot be undone.')
+    if (!shouldDelete) {
+      return
+    }
+
+    await deleteEventMutation.mutateAsync()
+    void navigate({ to: '/', search: { tab: 'events' } })
+  }
 
   return (
     <div className="mx-auto max-w-lg space-y-4 p-4">
@@ -67,6 +78,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
             editRequestedAt={editState.editRequestedAt}
             editNotes={editState.editNotes}
             isSaving={updateEventMutation.isPending}
+            isDeleting={deleteEventMutation.isPending}
             onStartEditing={() => { editDispatch({ type: 'startEditing' }) }}
             onStopEditing={() => { editDispatch({ type: 'stopEditing' }) }}
             onEditEventTypeChange={(value) => { editDispatch({ type: 'setEditEventType', value }) }}
@@ -74,7 +86,12 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
             onEditRequestedAtChange={(value) => { editDispatch({ type: 'setEditRequestedAt', value }) }}
             onEditNotesChange={(value) => { editDispatch({ type: 'setEditNotes', value }) }}
             onSave={() => { void updateEventMutation.mutateAsync() }}
+            onDelete={() => { void onDelete() }}
           />
+
+          {deleteEventMutation.isError && (
+            <p className="text-sm text-[var(--color-danger)]">Could not delete event. Please try again.</p>
+          )}
 
           <EventInterestedUsersCard
             isLoading={interestedUsersQuery.isLoading}

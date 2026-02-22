@@ -59,6 +59,16 @@ export const useEventDetailController = (eventId: string) => {
     },
   })
 
+  const deleteEventMutation = useMutation({
+    mutationFn: () => apiClient.events.deleteRequest(eventId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['events', 'requests'] }),
+        queryClient.invalidateQueries({ queryKey: ['events', 'request', eventId] }),
+      ])
+    },
+  })
+
   return {
     detailQuery,
     interestedUsersQuery,
@@ -68,5 +78,6 @@ export const useEventDetailController = (eventId: string) => {
     editDispatch,
     showInterestMutation,
     updateEventMutation,
+    deleteEventMutation,
   }
 }

@@ -48,6 +48,8 @@ export const createApiClient = (config: ApiClientConfig) => {
       getRequestDetail: (eventId: string) => http.get<EventRequestDetail>(`/api/v1/events/requests/${eventId}`),
       updateRequest: (eventId: string, input: UpdateEventRequestInput) =>
         http.patch<EventRequest>(`/api/v1/events/requests/${eventId}`, input),
+      deleteRequest: (eventId: string) =>
+        http.delete<undefined>(`/api/v1/events/requests/${eventId}`),
       showInterest: (eventId: string, input: ShowInterestInput) =>
         http.post<EventInterest>(`/api/v1/events/requests/${eventId}/interests`, input),
       listInterestedUsers: (eventId: string) =>

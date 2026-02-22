@@ -164,6 +164,43 @@ export const registerEventRoutes = async (app: FastifyInstance): Promise<void> =
     return reply.send(updated)
   })
 
+  app.delete<{ Params: { id: string } }>('/requests/:id', async (request, reply) => {
+    const userId = requireAuth(request, reply)
+    if (!userId) {
+      return
+    }
+
+    const event = await prisma.eventRequest.findFirst({
+      where: { id: request.params.id, deletedAt: null },
+    })
+
+    if (!event) {
+      return reply.status(404).send({ type: 'NotFound', message: 'Event not found' })
+    }
+
+    if (event.requesterUserId !== userId) {
+      return reply.status(403).send({ type: 'Forbidden', message: 'Only event owner can delete this event' })
+    }
+
+    await prisma.eventRequest.update({
+      where: { id: event.id },
+      data: {
+        status: 'cancelled',
+        deletedAt: new Date(),
+      },
+    })
+
+    await writeAuditLog({
+      actorUserId: userId,
+      action: 'events.request_deleted',
+      entityType: 'event_request',
+      entityId: event.id,
+      metadata: {},
+    })
+
+    return reply.status(204).send()
+  })
+
   app.post<{ Params: { id: string } }>('/requests/:id/interests', async (request, reply) => {
     const userId = requireAuth(request, reply)
     if (!userId) {
