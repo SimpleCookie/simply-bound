@@ -15,25 +15,37 @@ const toNullable = (value: string): string | null => {
 const inputClass =
   'w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] transition-colors'
 
+const readFileAsDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = reader.result
+      if (typeof result === 'string') {
+        resolve(result)
+      } else {
+        reject(new Error('Failed to read file'))
+      }
+    }
+    reader.onerror = () => {
+      reject(new Error('Failed to read file'))
+    }
+    reader.readAsDataURL(file)
+  })
+
 export const ProfileEditor = ({ user }: ProfileEditorProps) => {
   const queryClient = useQueryClient()
 
   const [displayName, setDisplayName] = useState(user.displayName)
   const [bio, setBio] = useState(user.bio ?? '')
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? '')
-  const [photoUrlsText, setPhotoUrlsText] = useState((user.photoUrls ?? []).join('\n'))
+  const [photoUrls, setPhotoUrls] = useState<string[]>([...(user.photoUrls ?? [])])
+  const [newPhotoUrl, setNewPhotoUrl] = useState('')
   const [ageText, setAgeText] = useState(user.age ? String(user.age) : '')
   const [gender, setGender] = useState(user.gender ?? '')
   const [education, setEducation] = useState(user.education ?? '')
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
-  const parsedPhotoUrls = useMemo(
-    () =>
-      photoUrlsText
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0),
-    [photoUrlsText],
-  )
+  const parsedPhotoUrls = useMemo(() => photoUrls.filter((url) => url.trim().length > 0), [photoUrls])
 
   const updateMutation = useMutation({
     mutationFn: () => {
@@ -119,15 +131,85 @@ export const ProfileEditor = ({ user }: ProfileEditorProps) => {
 
         <div>
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-            Extra photo URLs
-            <span className="ml-1 font-normal normal-case">(one per line)</span>
+            Photos gallery
           </label>
-          <textarea
-            className={`${inputClass} min-h-20 resize-none`}
-            value={photoUrlsText}
-            onChange={(e) => { setPhotoUrlsText(e.target.value) }}
-            placeholder={'https://…\nhttps://…'}
-          />
+
+          <div className="space-y-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+            <div className="flex gap-2">
+              <input
+                className={inputClass}
+                value={newPhotoUrl}
+                onChange={(e) => { setNewPhotoUrl(e.target.value) }}
+                placeholder="Paste photo URL and add"
+              />
+              <button
+                type="button"
+                className="shrink-0 rounded-lg border border-[var(--color-border)] px-3 text-sm"
+                onClick={() => {
+                  const trimmed = newPhotoUrl.trim()
+                  if (!trimmed) {
+                    return
+                  }
+                  setPhotoUrls((prev) => [...prev, trimmed])
+                  setNewPhotoUrl('')
+                }}
+              >
+                Add
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(event) => {
+                  const files = event.target.files
+                  if (!files || files.length === 0) {
+                    return
+                  }
+                  const file = files[0]
+                  void readFileAsDataUrl(file)
+                    .then((dataUrl) => {
+                      setUploadError(null)
+                      setPhotoUrls((prev) => [...prev, dataUrl])
+                    })
+                    .catch(() => {
+                      setUploadError('Could not upload image')
+                    })
+                }}
+              />
+              <span className="text-xs text-[var(--color-text-muted)]">Upload from device</span>
+            </div>
+
+            {uploadError && (
+              <p className="text-xs text-[var(--color-danger)]">{uploadError}</p>
+            )}
+
+            {photoUrls.length > 0 ? (
+              <ul className="grid grid-cols-3 gap-2">
+                {photoUrls.map((url, index) => (
+                  <li key={`${url.slice(0, 32)}-${String(index)}`} className="relative overflow-hidden rounded-lg border border-[var(--color-border)]">
+                    <img
+                      src={url}
+                      alt={`Photo ${String(index + 1)}`}
+                      className="h-24 w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-1 top-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white"
+                      onClick={() => {
+                        setPhotoUrls((prev) => prev.filter((_, i) => i !== index))
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-[var(--color-text-muted)]">No gallery photos yet</p>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3">

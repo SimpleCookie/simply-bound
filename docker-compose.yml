@@ -58,6 +58,9 @@ services:
       - backend
     env_file:
       - frontend/.env
+    environment:
+      CHOKIDAR_USEPOLLING: 'true'
+      CHOKIDAR_INTERVAL: '300'
     command: >
       sh -c "corepack enable &&
       pnpm install --frozen-lockfile=false &&
