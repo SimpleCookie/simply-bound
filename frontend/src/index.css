@@ -1,34 +1,85 @@
 @import 'tailwindcss';
 
 :root {
-  --color-bg: #f8fafc;
+  --color-bg: #fff8f9;
   --color-surface: #ffffff;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-border: #dbe4ee;
-  --color-accent: #2563eb;
+  --color-text: #18080f;
+  --color-text-muted: #86566a;
+  --color-border: #f0cdd6;
+  --color-accent: #e11d48;
+  --color-accent-end: #9333ea;
+  --color-accent-text: #ffffff;
   --color-danger: #dc2626;
+  --color-success: #16a34a;
+  --color-nav: #ffffff;
+  --color-nav-border: #f3d0d9;
+  --color-card-overlay: rgba(0, 0, 0, 0.55);
+  --gradient-brand: linear-gradient(135deg, #e11d48 0%, #9333ea 100%);
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #0b1220;
-  --color-surface: #111a2e;
-  --color-text: #f8fafc;
-  --color-text-muted: #cbd5e1;
-  --color-border: #31405e;
-  --color-accent: #3b82f6;
+  --color-bg: #12060c;
+  --color-surface: #1e0d17;
+  --color-text: #fdf2f8;
+  --color-text-muted: #c99cb2;
+  --color-border: #3d1a2d;
+  --color-accent: #fb7185;
+  --color-accent-end: #c084fc;
+  --color-accent-text: #ffffff;
   --color-danger: #f87171;
+  --color-success: #4ade80;
+  --color-nav: #1e0d17;
+  --color-nav-border: #3d1a2d;
+  --color-card-overlay: rgba(0, 0, 0, 0.65);
+  --gradient-brand: linear-gradient(135deg, #fb7185 0%, #c084fc 100%);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}
+
+/* Input focus ring */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+/* Brand gradient utility (applied inline via style) */
+.gradient-text {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }

@@ -110,6 +110,7 @@ describe('frontend smoke', () => {
     )
 
     expect(await screen.findByText('Simply Bound')).toBeTruthy()
-    expect(screen.getByText('Current user')).toBeTruthy()
+    // Bottom nav and header tab label are both rendered after auth
+    expect(screen.getAllByText('Discover').length).toBeGreaterThan(0)
   })
 })

@@ -3,23 +3,25 @@ import { useTheme } from './use-theme'
 export const ThemeToggle = () => {
   const { mode, setMode } = useTheme()
 
+  const cycle = () => {
+    if (mode === 'system') setMode('light')
+    else if (mode === 'light') setMode('dark')
+    else setMode('system')
+  }
+
+  const icon = mode === 'dark' ? '🌙' : mode === 'light' ? '☀️' : '⚙️'
+  const label = mode === 'dark' ? 'Dark' : mode === 'light' ? 'Light' : 'System'
+
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="theme-mode" className="text-sm font-medium text-[var(--color-text)]">
-        Theme
-      </label>
-      <select
-        id="theme-mode"
-        className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1 text-sm text-[var(--color-text)]"
-        value={mode}
-        onChange={(event) => {
-          setMode(event.target.value as 'system' | 'light' | 'dark')
-        }}
-      >
-        <option value="system">system</option>
-        <option value="light">light</option>
-        <option value="dark">dark</option>
-      </select>
-    </div>
+    <button
+      type="button"
+      onClick={cycle}
+      title={`Theme: ${label} (click to cycle)`}
+      className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-base transition-colors hover:bg-[var(--color-border)]"
+      aria-label={`Switch theme (current: ${label})`}
+    >
+      {icon}
+    </button>
   )
 }
+
