@@ -2,7 +2,7 @@ import type { EntityId, TimestampIso } from './common'
 
 export type Conversation = {
   readonly id: EntityId
-  readonly walkPlanId: EntityId
+  readonly eventPlanId: EntityId
   readonly createdAt: TimestampIso
 }
 

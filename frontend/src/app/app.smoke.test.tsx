@@ -53,7 +53,7 @@ vi.mock('@/app/api/client', () => {
           nextCursor: null,
         })),
       },
-      walks: {
+      events: {
         listRequests: vi.fn(async () => ({
           items: [],
           nextCursor: null,
@@ -67,7 +67,7 @@ vi.mock('@/app/api/client', () => {
           items: [],
           nextCursor: null,
         })),
-        getConversationByWalkPlan: vi.fn(),
+        getConversationByEventPlan: vi.fn(),
         sendMessage: vi.fn(),
         reportMessage: vi.fn(),
       },
@@ -111,6 +111,6 @@ describe('frontend smoke', () => {
 
     expect(await screen.findByText('Simply Bound')).toBeTruthy()
     // Bottom nav and header tab label are both rendered after auth
-    expect(screen.getAllByText('Discover').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Events').length).toBeGreaterThan(0)
   })
 })

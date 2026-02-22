@@ -1,0 +1,63 @@
+import dayjs from 'dayjs'
+import type { EventRequest } from '@simply-bound/shared'
+
+type EventItemProps = {
+  readonly event: EventRequest
+}
+
+const statusColour: Record<EventRequest['status'], string> = {
+  open: '#16a34a',
+  matched: '#9333ea',
+  cancelled: '#dc2626',
+}
+
+const statusLabel: Record<EventRequest['status'], string> = {
+  open: '● Open',
+  matched: '✓ Matched',
+  cancelled: '✕ Cancelled',
+}
+
+const eventTypeLabel: Record<EventRequest['eventType'], string> = {
+  walk: '🚶 Walk',
+  group_walk: '👥 Group Walk',
+}
+
+const eventTypeIcon: Record<EventRequest['eventType'], string> = {
+  walk: '🚶',
+  group_walk: '👥',
+}
+
+export const EventItem = ({ event }: EventItemProps) => (
+  <li className="flex gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm">
+    {/* Icon */}
+    <div
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl"
+      style={{ background: 'var(--gradient-brand)' }}
+    >
+      {eventTypeIcon[event.eventType]}
+    </div>
+
+    <div className="flex flex-1 flex-col gap-1 min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <p className="font-semibold text-[var(--color-text)] truncate">{event.city}</p>
+          <span className="shrink-0 rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">
+            {eventTypeLabel[event.eventType]}
+          </span>
+        </div>
+        <span
+          className="shrink-0 text-xs font-medium"
+          style={{ color: statusColour[event.status] }}
+        >
+          {statusLabel[event.status]}
+        </span>
+      </div>
+      <p className="text-xs text-[var(--color-text-muted)]">
+        {dayjs(event.requestedAt).format('ddd D MMM, HH:mm')}
+      </p>
+      {event.notes && (
+        <p className="text-sm text-[var(--color-text-muted)] line-clamp-2">{event.notes}</p>
+      )}
+    </div>
+  </li>
+)

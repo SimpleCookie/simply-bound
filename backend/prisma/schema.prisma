@@ -24,9 +24,9 @@ model User {
   updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
 
-  sessions     Session[]
-  walkRequests WalkRequest[] @relation("WalkRequestOwner")
-  notifications Notification[]
+  sessions      Session[]
+  eventRequests EventRequest[] @relation("EventRequestOwner")
+  notifications  Notification[]
 }
 
 model Session {
@@ -50,9 +50,10 @@ model Verification {
   completedAt DateTime?
 }
 
-model WalkRequest {
+model EventRequest {
   id              String   @id @default(uuid())
   requesterUserId String
+  eventType       String   @default("walk")
   city            String
   notes           String?
   requestedAt     DateTime
@@ -60,13 +61,15 @@ model WalkRequest {
   createdAt       DateTime @default(now())
   deletedAt       DateTime?
 
-  requester User @relation("WalkRequestOwner", fields: [requesterUserId], references: [id], onDelete: Cascade)
-  walkPlans WalkPlan[]
+  requester  User        @relation("EventRequestOwner", fields: [requesterUserId], references: [id], onDelete: Cascade)
+  eventPlans EventPlan[]
+
+  @@map("WalkRequest")
 }
 
-model WalkPlan {
+model EventPlan {
   id              String   @id @default(uuid())
-  walkRequestId   String
+  eventRequestId  String   @map("walkRequestId")
   requesterUserId String
   matchedUserId   String
   startsAt        DateTime
@@ -75,19 +78,20 @@ model WalkPlan {
   createdAt       DateTime @default(now())
   deletedAt       DateTime?
 
-  walkRequest WalkRequest @relation(fields: [walkRequestId], references: [id], onDelete: Cascade)
+  eventRequest  EventRequest @relation(fields: [eventRequestId], references: [id], onDelete: Cascade)
   conversations Conversation[]
 
-  @@index([walkRequestId])
+  @@index([eventRequestId])
+  @@map("WalkPlan")
 }
 
 model Conversation {
-  id         String   @id @default(uuid())
-  walkPlanId String   @unique
-  createdAt  DateTime @default(now())
+  id          String   @id @default(uuid())
+  eventPlanId String   @unique @map("walkPlanId")
+  createdAt   DateTime @default(now())
 
-  walkPlan WalkPlan @relation(fields: [walkPlanId], references: [id], onDelete: Cascade)
-  messages Message[]
+  eventPlan EventPlan @relation(fields: [eventPlanId], references: [id], onDelete: Cascade)
+  messages  Message[]
 }
 
 model Message {

@@ -12,6 +12,6 @@ describe('GoogleLoginForm', () => {
         <GoogleLoginForm onLoggedIn={() => undefined} />
       </QueryClientProvider>,
     )
-    expect(screen.getByText('Continue')).toBeTruthy()
+    expect(screen.getByText('Continue with Google')).toBeTruthy()
   })
 })

@@ -1,30 +1,31 @@
 import type { FastifyInstance } from 'fastify'
 import {
-  createWalkPlanSchema,
-  createWalkRequestSchema,
+  createEventPlanSchema,
+  createEventRequestSchema,
   cursorQuerySchema,
-  updateWalkPlanStatusSchema,
+  updateEventPlanStatusSchema,
 } from '@simply-bound/shared'
 import { prisma } from '../../infrastructure/prisma'
 import { decodeCursor, encodeCursor } from '../../lib/cursor'
 import { writeAuditLog } from '../audit/audit-log'
 import { requireAuth } from '../common/auth-guards'
 
-export const registerWalkRoutes = async (app: FastifyInstance): Promise<void> => {
+export const registerEventRoutes = async (app: FastifyInstance): Promise<void> => {
   app.post('/requests', async (request, reply) => {
     const userId = requireAuth(request, reply)
     if (!userId) {
       return
     }
 
-    const parsed = createWalkRequestSchema.safeParse(request.body)
+    const parsed = createEventRequestSchema.safeParse(request.body)
     if (!parsed.success) {
-      return reply.status(400).send({ type: 'ValidationError', message: 'Invalid walk request' })
+      return reply.status(400).send({ type: 'ValidationError', message: 'Invalid event request' })
     }
 
-    const walkRequest = await prisma.walkRequest.create({
+    const eventRequest = await prisma.eventRequest.create({
       data: {
         requesterUserId: userId,
+        eventType: parsed.data.eventType,
         city: parsed.data.city,
         notes: parsed.data.notes,
         requestedAt: new Date(parsed.data.requestedAt),
@@ -34,20 +35,20 @@ export const registerWalkRoutes = async (app: FastifyInstance): Promise<void> =>
 
     await writeAuditLog({
       actorUserId: userId,
-      action: 'walks.request_created',
-      entityType: 'walk_request',
-      entityId: walkRequest.id,
+      action: 'events.request_created',
+      entityType: 'event_request',
+      entityId: eventRequest.id,
       metadata: {},
     })
 
-    return reply.status(201).send(walkRequest)
+    return reply.status(201).send(eventRequest)
   })
 
   app.get('/requests', async (request) => {
     const parsed = cursorQuerySchema.parse(request.query)
     const cursor = parsed.cursor ? decodeCursor(parsed.cursor) : null
 
-    const rows = await prisma.walkRequest.findMany({
+    const rows = await prisma.eventRequest.findMany({
       where: { deletedAt: null },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: parsed.limit + 1,
@@ -75,23 +76,23 @@ export const registerWalkRoutes = async (app: FastifyInstance): Promise<void> =>
       return
     }
 
-    const parsed = createWalkPlanSchema.safeParse(request.body)
+    const parsed = createEventPlanSchema.safeParse(request.body)
     if (!parsed.success) {
-      return reply.status(400).send({ type: 'ValidationError', message: 'Invalid walk plan payload' })
+      return reply.status(400).send({ type: 'ValidationError', message: 'Invalid event plan payload' })
     }
 
-    const walkRequest = await prisma.walkRequest.findFirst({
-      where: { id: parsed.data.walkRequestId, deletedAt: null, status: 'open' },
+    const eventRequest = await prisma.eventRequest.findFirst({
+      where: { id: parsed.data.eventRequestId, deletedAt: null, status: 'open' },
     })
 
-    if (!walkRequest) {
-      return reply.status(404).send({ type: 'NotFound', message: 'Walk request not available' })
+    if (!eventRequest) {
+      return reply.status(404).send({ type: 'NotFound', message: 'Event request not available' })
     }
 
-    const walkPlan = await prisma.walkPlan.create({
+    const eventPlan = await prisma.eventPlan.create({
       data: {
-        walkRequestId: walkRequest.id,
-        requesterUserId: walkRequest.requesterUserId,
+        eventRequestId: eventRequest.id,
+        requesterUserId: eventRequest.requesterUserId,
         matchedUserId: parsed.data.matchedUserId,
         startsAt: new Date(parsed.data.startsAt),
         meetingPoint: parsed.data.meetingPoint,
@@ -99,20 +100,20 @@ export const registerWalkRoutes = async (app: FastifyInstance): Promise<void> =>
       },
     })
 
-    await prisma.walkRequest.update({
-      where: { id: walkRequest.id },
+    await prisma.eventRequest.update({
+      where: { id: eventRequest.id },
       data: { status: 'matched' },
     })
 
     await writeAuditLog({
       actorUserId: userId,
-      action: 'walks.plan_created',
-      entityType: 'walk_plan',
-      entityId: walkPlan.id,
-      metadata: { walkRequestId: walkRequest.id },
+      action: 'events.plan_created',
+      entityType: 'event_plan',
+      entityId: eventPlan.id,
+      metadata: { eventRequestId: eventRequest.id },
     })
 
-    return reply.status(201).send(walkPlan)
+    return reply.status(201).send(eventPlan)
   })
 
   app.patch<{ Params: { id: string } }>('/plans/:id/status', async (request, reply) => {
@@ -121,25 +122,25 @@ export const registerWalkRoutes = async (app: FastifyInstance): Promise<void> =>
       return
     }
 
-    const parsed = updateWalkPlanStatusSchema.safeParse(request.body)
+    const parsed = updateEventPlanStatusSchema.safeParse(request.body)
     if (!parsed.success) {
       return reply.status(400).send({ type: 'ValidationError', message: 'Invalid status payload' })
     }
 
-    const walkPlan = await prisma.walkPlan.findFirst({
+    const eventPlan = await prisma.eventPlan.findFirst({
       where: { id: request.params.id, deletedAt: null },
     })
 
-    if (!walkPlan) {
-      return reply.status(404).send({ type: 'NotFound', message: 'Walk plan not found' })
+    if (!eventPlan) {
+      return reply.status(404).send({ type: 'NotFound', message: 'Event plan not found' })
     }
 
-    if (![walkPlan.requesterUserId, walkPlan.matchedUserId].includes(userId)) {
-      return reply.status(403).send({ type: 'Forbidden', message: 'Not part of this walk plan' })
+    if (![eventPlan.requesterUserId, eventPlan.matchedUserId].includes(userId)) {
+      return reply.status(403).send({ type: 'Forbidden', message: 'Not part of this event plan' })
     }
 
-    const updated = await prisma.walkPlan.update({
-      where: { id: walkPlan.id },
+    const updated = await prisma.eventPlan.update({
+      where: { id: eventPlan.id },
       data: {
         status: parsed.data.status,
       },
@@ -147,8 +148,8 @@ export const registerWalkRoutes = async (app: FastifyInstance): Promise<void> =>
 
     if (parsed.data.status === 'accepted') {
       await prisma.conversation.upsert({
-        where: { walkPlanId: walkPlan.id },
-        create: { walkPlanId: walkPlan.id },
+        where: { eventPlanId: eventPlan.id },
+        create: { eventPlanId: eventPlan.id },
         update: {},
       })
     }

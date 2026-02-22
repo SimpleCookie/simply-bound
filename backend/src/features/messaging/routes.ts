@@ -4,32 +4,32 @@ import { prisma } from '../../infrastructure/prisma'
 import { decodeCursor, encodeCursor } from '../../lib/cursor'
 import { requireAuth } from '../common/auth-guards'
 
-const isParticipant = (walkPlan: { requesterUserId: string; matchedUserId: string }, userId: string): boolean =>
-  walkPlan.requesterUserId === userId || walkPlan.matchedUserId === userId
+const isParticipant = (eventPlan: { requesterUserId: string; matchedUserId: string }, userId: string): boolean =>
+  eventPlan.requesterUserId === userId || eventPlan.matchedUserId === userId
 
 export const registerMessagingRoutes = async (app: FastifyInstance): Promise<void> => {
-  app.get<{ Params: { walkPlanId: string } }>('/conversations/:walkPlanId', async (request, reply) => {
+  app.get<{ Params: { eventPlanId: string } }>('/conversations/:eventPlanId', async (request, reply) => {
     const userId = requireAuth(request, reply)
     if (!userId) {
       return
     }
 
-    const walkPlan = await prisma.walkPlan.findFirst({ where: { id: request.params.walkPlanId, deletedAt: null } })
-    if (!walkPlan) {
-      return reply.status(404).send({ type: 'NotFound', message: 'Walk plan not found' })
+    const eventPlan = await prisma.eventPlan.findFirst({ where: { id: request.params.eventPlanId, deletedAt: null } })
+    if (!eventPlan) {
+      return reply.status(404).send({ type: 'NotFound', message: 'Event plan not found' })
     }
 
-    if (!isParticipant(walkPlan, userId)) {
+    if (!isParticipant(eventPlan, userId)) {
       return reply.status(403).send({ type: 'Forbidden', message: 'Not a participant' })
     }
 
-    if (walkPlan.status !== 'accepted') {
-      return reply.status(403).send({ type: 'Forbidden', message: 'Messaging unlocked only after accepted walk plan' })
+    if (eventPlan.status !== 'accepted') {
+      return reply.status(403).send({ type: 'Forbidden', message: 'Messaging unlocked only after accepted event plan' })
     }
 
     const conversation = await prisma.conversation.upsert({
-      where: { walkPlanId: walkPlan.id },
-      create: { walkPlanId: walkPlan.id },
+      where: { eventPlanId: eventPlan.id },
+      create: { eventPlanId: eventPlan.id },
       update: {},
     })
 
@@ -47,10 +47,10 @@ export const registerMessagingRoutes = async (app: FastifyInstance): Promise<voi
 
     const conversation = await prisma.conversation.findFirst({
       where: { id: request.params.conversationId },
-      include: { walkPlan: true },
+      include: { eventPlan: true },
     })
 
-    if (!conversation || !isParticipant(conversation.walkPlan, userId)) {
+    if (!conversation || !isParticipant(conversation.eventPlan, userId)) {
       return reply.status(404).send({ type: 'NotFound', message: 'Conversation not found' })
     }
 
@@ -89,21 +89,21 @@ export const registerMessagingRoutes = async (app: FastifyInstance): Promise<voi
 
     const conversation = await prisma.conversation.findFirst({
       where: { id: request.params.conversationId },
-      include: { walkPlan: true },
+      include: { eventPlan: true },
     })
 
-    if (!conversation || !isParticipant(conversation.walkPlan, userId)) {
+    if (!conversation || !isParticipant(conversation.eventPlan, userId)) {
       return reply.status(404).send({ type: 'NotFound', message: 'Conversation not found' })
     }
 
-    if (conversation.walkPlan.status !== 'accepted') {
-      return reply.status(403).send({ type: 'Forbidden', message: 'Walk plan must be accepted before messaging' })
+    if (conversation.eventPlan.status !== 'accepted') {
+      return reply.status(403).send({ type: 'Forbidden', message: 'Event plan must be accepted before messaging' })
     }
 
     const otherUserId =
-      conversation.walkPlan.requesterUserId === userId
-        ? conversation.walkPlan.matchedUserId
-        : conversation.walkPlan.requesterUserId
+      conversation.eventPlan.requesterUserId === userId
+        ? conversation.eventPlan.matchedUserId
+        : conversation.eventPlan.requesterUserId
 
     const blocked = await prisma.userBlock.findFirst({
       where: {

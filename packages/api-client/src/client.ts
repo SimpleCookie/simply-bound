@@ -1,6 +1,6 @@
 import type {
-  CreateWalkPlanInput,
-  CreateWalkRequestInput,
+  CreateEventPlanInput,
+  CreateEventRequestInput,
   CursorPage,
   LoginWithGoogleInput,
   Message,
@@ -10,8 +10,8 @@ import type {
   SendMessageInput,
   UpdateProfileInput,
   User,
-  WalkPlan,
-  WalkRequest,
+  EventPlan,
+  EventRequest,
 } from '@simply-bound/shared'
 import { createHttpClient, type ApiClientConfig } from './http'
 
@@ -34,20 +34,20 @@ export const createApiClient = (config: ApiClientConfig) => {
           `/api/v1/users?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
         ),
     },
-    walks: {
-      createRequest: (input: CreateWalkRequestInput) => http.post<WalkRequest>('/api/v1/walks/requests', input),
+    events: {
+      createRequest: (input: CreateEventRequestInput) => http.post<EventRequest>('/api/v1/events/requests', input),
       listRequests: (cursor?: string, limit = 20) =>
-        http.get<CursorPage<WalkRequest>>(
-          `/api/v1/walks/requests?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        http.get<CursorPage<EventRequest>>(
+          `/api/v1/events/requests?limit=${String(limit)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
         ),
-      createPlan: (input: CreateWalkPlanInput) => http.post<WalkPlan>('/api/v1/walks/plans', input),
+      createPlan: (input: CreateEventPlanInput) => http.post<EventPlan>('/api/v1/events/plans', input),
       updatePlanStatus: (planId: string, status: 'accepted' | 'declined' | 'cancelled') =>
-        http.patch<WalkPlan>(`/api/v1/walks/plans/${planId}/status`, { status }),
+        http.patch<EventPlan>(`/api/v1/events/plans/${planId}/status`, { status }),
     },
     messaging: {
-      getConversationByWalkPlan: (walkPlanId: string) =>
-        http.get<{ id: string; walkPlanId: string; createdAt: string }>(
-          `/api/v1/messaging/conversations/${walkPlanId}`,
+      getConversationByEventPlan: (eventPlanId: string) =>
+        http.get<{ id: string; eventPlanId: string; createdAt: string }>(
+          `/api/v1/messaging/conversations/${eventPlanId}`,
         ),
       listMessages: (conversationId: string, cursor?: string, limit = 20) =>
         http.get<CursorPage<Message>>(

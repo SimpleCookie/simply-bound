@@ -11,13 +11,13 @@ const userIds = {
   aisha: '66666666-6666-4666-8666-666666666666',
 } as const
 
-const walkRequestIds = {
+const eventRequestIds = {
   stockholmMorning: 'aaaaaaa1-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
   gothenburgEvening: 'aaaaaaa2-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
   malmoLunch: 'aaaaaaa3-aaaa-4aaa-8aaa-aaaaaaaaaaa3',
 } as const
 
-const walkPlanIds = {
+const eventPlanIds = {
   acceptedPlan: 'bbbbbbb1-bbbb-4bbb-8bbb-bbbbbbbbbbb1',
   pendingPlan: 'bbbbbbb2-bbbb-4bbb-8bbb-bbbbbbbbbbb2',
 } as const
@@ -36,8 +36,8 @@ const seed = async (): Promise<void> => {
     prisma.messageReport.deleteMany(),
     prisma.message.deleteMany(),
     prisma.conversation.deleteMany(),
-    prisma.walkPlan.deleteMany(),
-    prisma.walkRequest.deleteMany(),
+    prisma.eventPlan.deleteMany(),
+    prisma.eventRequest.deleteMany(),
     prisma.notification.deleteMany(),
     prisma.session.deleteMany(),
     prisma.verification.deleteMany(),
@@ -172,40 +172,43 @@ const seed = async (): Promise<void> => {
     ],
   })
 
-  await prisma.walkRequest.createMany({
+  await prisma.eventRequest.createMany({
     data: [
       {
-        id: walkRequestIds.stockholmMorning,
+        id: eventRequestIds.stockholmMorning,
         requesterUserId: userIds.demo,
+        eventType: 'walk',
         city: 'Stockholm',
         notes: 'Morning route from Odenplan to Hagaparken.',
         requestedAt: daysAgo(1),
         status: 'matched',
       },
       {
-        id: walkRequestIds.gothenburgEvening,
+        id: eventRequestIds.gothenburgEvening,
         requesterUserId: userIds.sofia,
+        eventType: 'walk',
         city: 'Gothenburg',
         notes: 'Evening walk from Linnéplatsen around Slottsskogen.',
         requestedAt: daysAgo(2),
         status: 'open',
       },
       {
-        id: walkRequestIds.malmoLunch,
+        id: eventRequestIds.malmoLunch,
         requesterUserId: userIds.noah,
+        eventType: 'group_walk',
         city: 'Malmö',
-        notes: 'Short lunch break walk near Triangeln.',
+        notes: 'Short lunch break group walk near Triangeln.',
         requestedAt: daysAgo(3),
         status: 'open',
       },
     ],
   })
 
-  await prisma.walkPlan.createMany({
+  await prisma.eventPlan.createMany({
     data: [
       {
-        id: walkPlanIds.acceptedPlan,
-        walkRequestId: walkRequestIds.stockholmMorning,
+        id: eventPlanIds.acceptedPlan,
+        eventRequestId: eventRequestIds.stockholmMorning,
         requesterUserId: userIds.demo,
         matchedUserId: userIds.lina,
         startsAt: hoursFromNow(18),
@@ -213,13 +216,13 @@ const seed = async (): Promise<void> => {
         status: 'accepted',
       },
       {
-        id: walkPlanIds.pendingPlan,
-        walkRequestId: walkRequestIds.gothenburgEvening,
+        id: eventPlanIds.pendingPlan,
+        eventRequestId: eventRequestIds.gothenburgEvening,
         requesterUserId: userIds.sofia,
         matchedUserId: userIds.marcus,
         startsAt: hoursFromNow(26),
         meetingPoint: 'Linnéplatsen tram stop',
-        status: 'pending',
+        status: 'proposed',
       },
     ],
   })
@@ -227,7 +230,7 @@ const seed = async (): Promise<void> => {
   await prisma.conversation.create({
     data: {
       id: conversationIds.acceptedConversation,
-      walkPlanId: walkPlanIds.acceptedPlan,
+      eventPlanId: eventPlanIds.acceptedPlan,
       createdAt: daysAgo(1),
     },
   })
@@ -284,9 +287,9 @@ const seed = async (): Promise<void> => {
     data: [
       {
         userId: userIds.demo,
-        type: 'walk.plan.accepted',
-        title: 'Walk plan accepted',
-        body: 'Lina accepted your walk request in Stockholm.',
+        type: 'event.plan.accepted',
+        title: 'Event plan accepted',
+        body: 'Lina accepted your walk event in Stockholm.',
         createdAt: hoursFromNow(-9),
         readAt: hoursFromNow(-8.7),
       },
@@ -294,14 +297,14 @@ const seed = async (): Promise<void> => {
         userId: userIds.lina,
         type: 'message.new',
         title: 'New message from Demo User',
-        body: 'Conversation updated for your accepted walk plan.',
+        body: 'Conversation updated for your accepted event plan.',
         createdAt: hoursFromNow(-6),
         readAt: null,
       },
       {
         userId: userIds.sofia,
-        type: 'walk.request.match_suggestion',
-        title: 'Potential walk buddy found',
+        type: 'event.request.match_suggestion',
+        title: 'Potential event buddy found',
         body: 'Marcus matches your preferred evening route.',
         createdAt: hoursFromNow(-3),
         readAt: null,
@@ -336,7 +339,7 @@ const seed = async (): Promise<void> => {
         description: 'Enable faster message polling cadence for pilot group.',
       },
       {
-        key: 'walk.match.autoSuggest',
+        key: 'event.match.autoSuggest',
         enabled: false,
         description: 'Suggest best match candidates automatically.',
       },
@@ -357,7 +360,7 @@ const seed = async (): Promise<void> => {
         actorUserId: userIds.aisha,
         action: 'admin.feature_flag.update',
         entityType: 'feature_flag',
-        entityId: 'walk.match.autoSuggest',
+        entityId: 'event.match.autoSuggest',
         metadata: { source: 'fixture-seed', enabled: false },
         createdAt: hoursFromNow(-2),
       },

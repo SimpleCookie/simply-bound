@@ -5,7 +5,7 @@ import { ThemeToggle } from '@/app/theme/theme-toggle'
 import { MessagesList } from '@/features/messaging/components/messages-list'
 import { ProfileEditor } from '@/features/users/components/profile-editor'
 import { UsersList } from '@/features/users/components/users-list'
-import { WalkRequestsList } from '@/features/walks/components/walk-requests-list'
+import { EventsList } from '@/features/events/components/events-list'
 import { BottomNav } from './bottom-nav'
 import type { Tab } from './bottom-nav'
 import { DiscoverView } from './discover-view'
@@ -13,15 +13,15 @@ import { DiscoverView } from './discover-view'
 const staticConversationId: string | null = null
 
 const TAB_TITLES: Record<Tab, string> = {
+  events: 'Events',
   discover: 'Discover',
   matches: 'Matches',
   messages: 'Messages',
-  walks: 'Walks',
   profile: 'My Profile',
 }
 
 export const DashboardPage = () => {
-  const [activeTab, setActiveTab] = useState<Tab>('discover')
+  const [activeTab, setActiveTab] = useState<Tab>('events')
 
   const meQuery = useQuery({
     queryKey: ['users', 'me'],
@@ -82,13 +82,8 @@ export const DashboardPage = () => {
           </div>
         )}
 
-        {activeTab === 'walks' && (
-          <div className="px-4 pt-4">
-            <p className="mb-4 text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-              Walk requests
-            </p>
-            <WalkRequestsList />
-          </div>
+        {activeTab === 'events' && (
+          <EventsList />
         )}
 
         {activeTab === 'profile' && (
