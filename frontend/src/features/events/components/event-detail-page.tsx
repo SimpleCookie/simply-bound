@@ -74,7 +74,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
         <p className="text-sm text-[var(--color-danger)]">Failed to load event details.</p>
         <button
           className="rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm"
-          onClick={() => { void navigate({ to: '/' }) }}
+          onClick={() => { void navigate({ to: '/', search: { tab: 'events' } }) }}
         >
           Back
         </button>
@@ -88,7 +88,7 @@ export const EventDetailPage = ({ eventId }: EventDetailPageProps) => {
     <div className="mx-auto max-w-lg space-y-4 p-4">
       <button
         className="text-xs text-[var(--color-text-muted)] underline"
-        onClick={() => { void navigate({ to: '/' }) }}
+        onClick={() => { void navigate({ to: '/', search: { tab: 'events' } }) }}
       >
         ← Back to Events
       </button>

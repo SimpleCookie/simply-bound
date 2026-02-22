@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { apiClient } from '@/app/api/client'
 import { ThemeToggle } from '@/app/theme/theme-toggle'
 import { MessagesList } from '@/features/messaging/components/messages-list'
@@ -21,12 +22,26 @@ const TAB_TITLES: Record<Tab, string> = {
 }
 
 export const DashboardPage = () => {
-  const [activeTab, setActiveTab] = useState<Tab>('events')
+  const navigate = useNavigate()
+  const search = useSearch({ from: '/' })
+  const [activeTab, setActiveTab] = useState<Tab>((search.tab as Tab | undefined) ?? 'events')
+
+  useEffect(() => {
+    setActiveTab((search.tab as Tab | undefined) ?? 'events')
+  }, [search.tab])
 
   const meQuery = useQuery({
     queryKey: ['users', 'me'],
     queryFn: () => apiClient.users.me(),
   })
+
+  const onTabChange = (tab: Tab) => {
+    setActiveTab(tab)
+    void navigate({
+      to: '/',
+      search: { tab: tab === 'events' ? undefined : tab },
+    })
+  }
 
   return (
     <div className="flex h-full flex-col bg-[var(--color-bg)]">
@@ -155,7 +170,7 @@ export const DashboardPage = () => {
       </main>
 
       {/* Bottom navigation */}
-      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+      <BottomNav activeTab={activeTab} onTabChange={onTabChange} />
     </div>
   )
 }

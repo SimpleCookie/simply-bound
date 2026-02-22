@@ -32,7 +32,7 @@ export const EventsList = () => {
   const filtered = query.data?.items.filter(
     (e) => {
       if (filter === 'all') {
-        return true
+        return e.requesterUserId !== meQuery.data?.id
       }
       if (filter === 'mine') {
         return e.requesterUserId === meQuery.data?.id

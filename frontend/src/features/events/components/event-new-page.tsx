@@ -45,7 +45,7 @@ export const EventNewPage = () => {
     <div className="mx-auto max-w-lg space-y-4 p-4">
       <button
         className="text-xs text-[var(--color-text-muted)] underline"
-        onClick={() => { void navigate({ to: '/' }) }}
+        onClick={() => { void navigate({ to: '/', search: { tab: 'events' } }) }}
       >
         ← Back to Events
       </button>

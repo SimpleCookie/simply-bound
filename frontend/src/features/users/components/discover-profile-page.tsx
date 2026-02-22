@@ -26,7 +26,7 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
         <p className="text-sm text-[var(--color-danger)]">Could not load profile.</p>
         <button
           className="rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm"
-          onClick={() => { void navigate({ to: '/' }) }}
+          onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
         >
           Back to Discover
         </button>
@@ -44,7 +44,7 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
         <p className="text-sm text-[var(--color-danger)]">Profile not found.</p>
         <button
           className="rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm"
-          onClick={() => { void navigate({ to: '/' }) }}
+          onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
         >
           Back to Discover
         </button>
@@ -58,7 +58,7 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
     <div className="mx-auto max-w-3xl space-y-4 p-4">
       <button
         className="text-xs text-[var(--color-text-muted)] underline"
-        onClick={() => { void navigate({ to: '/' }) }}
+        onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
       >
         ← Back to Discover
       </button>
@@ -91,25 +91,33 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
             {user.gender && <p><span className="font-medium text-[var(--color-text)]">Gender:</span> {user.gender}</p>}
             {user.education && <p><span className="font-medium text-[var(--color-text)]">Education:</span> {user.education}</p>}
             {user.bio && <p><span className="font-medium text-[var(--color-text)]">Bio:</span> {user.bio}</p>}
-            <div className="pt-2">
-              <button
-                type="button"
-                className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)] disabled:opacity-50"
-                disabled={!hasNext}
-                onClick={() => {
-                  if (!hasNext) {
-                    return
-                  }
-                  const nextUser = users[userIndex + 1]
-                  void navigate({ to: '/discover/$userId', params: { userId: nextUser.id } })
-                }}
-              >
-                Next
-              </button>
-            </div>
           </div>
         </div>
       </section>
+
+      <div className="flex items-center justify-end gap-2 pb-2">
+        <button
+          type="button"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-white"
+          style={{ background: 'var(--gradient-brand)' }}
+        >
+          Like
+        </button>
+        <button
+          type="button"
+          className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)] disabled:opacity-50"
+          disabled={!hasNext}
+          onClick={() => {
+            if (!hasNext) {
+              return
+            }
+            const nextUser = users[userIndex + 1]
+            void navigate({ to: '/discover/$userId', params: { userId: nextUser.id } })
+          }}
+        >
+          Next
+        </button>
+      </div>
     </div>
   )
 }

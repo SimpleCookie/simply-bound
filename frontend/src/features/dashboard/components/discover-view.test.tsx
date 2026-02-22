@@ -89,4 +89,22 @@ describe('Discover flow', () => {
       })
     })
   })
+
+  it('returns to discover tab when clicking Back to Discover', async () => {
+    const client = new QueryClient()
+
+    render(
+      <QueryClientProvider client={client}>
+        <DiscoverProfilePage userId="user-1" />
+      </QueryClientProvider>,
+    )
+
+    await screen.findByText('Alex')
+    fireEvent.click(screen.getByRole('button', { name: '← Back to Discover' }))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: '/',
+      search: { tab: 'discover' },
+    })
+  })
 })

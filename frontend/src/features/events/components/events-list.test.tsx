@@ -19,8 +19,19 @@ vi.mock('@/app/api/client', () => ({
       listRequests: vi.fn(async () => ({
         items: [
           {
-            id: 'event-1',
+            id: 'event-own-1',
             requesterUserId: 'user-1',
+            eventType: 'walk',
+            city: 'Uppsala',
+            notes: 'My own event',
+            requestedAt: new Date().toISOString(),
+            status: 'open',
+            createdAt: new Date().toISOString(),
+            deletedAt: null,
+          },
+          {
+            id: 'event-1',
+            requesterUserId: 'user-2',
             eventType: 'walk',
             city: 'Stockholm',
             notes: 'Evening walk',
@@ -56,6 +67,23 @@ vi.mock('@/app/api/client', () => ({
 }))
 
 describe('EventsList', () => {
+  it('hides own events in All Events and shows them in My Events', async () => {
+    const client = new QueryClient()
+
+    render(
+      <QueryClientProvider client={client}>
+        <EventsList />
+      </QueryClientProvider>,
+    )
+
+    await screen.findByText('Stockholm')
+    expect(screen.queryByText('Uppsala')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '🗂 My Events' }))
+    expect(await screen.findByText('Uppsala')).toBeTruthy()
+    expect(screen.queryByText('Stockholm')).toBeNull()
+  })
+
   it('navigates to detail page when event is clicked and to create page from +New', async () => {
     const client = new QueryClient()
 
