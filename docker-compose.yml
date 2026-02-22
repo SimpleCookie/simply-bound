@@ -58,9 +58,17 @@ services:
       - '5173:5173'
     volumes:
       - ./:/app
-      - frontend_node_modules:/app/node_modules
+      - root_node_modules:/app/node_modules
+      - backend_node_modules:/app/backend/node_modules
+      - frontend_node_modules:/app/frontend/node_modules
+      - shared_node_modules:/app/packages/shared/node_modules
+      - api_client_node_modules:/app/packages/api-client/node_modules
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  root_node_modules:
+  backend_node_modules:
   frontend_node_modules:
+  shared_node_modules:
+  api_client_node_modules:

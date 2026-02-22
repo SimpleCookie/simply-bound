@@ -107,6 +107,20 @@ Model stores only required MVP data:
 7. Seed realistic fixture data: `docker compose --profile fullstack exec backend sh -lc "corepack enable; pnpm --dir backend run prisma:seed"`
 8. Stop containers: `docker compose down`
 
+### Avoid recurring Windows `node_modules` permission/type issues
+
+- The compose setup mounts workspace `node_modules` paths into Docker named volumes (not onto the host bind mount).
+- This prevents Linux-owned files from being written into local package folders, which is the common cause of recurring VS Code TypeScript errors like missing `react`, `@prisma/client`, or `typescript/bin/tsc`.
+
+If you already hit the issue before this fix, do this once:
+
+1. Stop stack: `docker compose --profile fullstack down`
+2. Remove stale local folders (PowerShell):
+	- `Remove-Item -Recurse -Force node_modules, backend/node_modules, frontend/node_modules, packages/shared/node_modules, packages/api-client/node_modules -ErrorAction SilentlyContinue`
+3. Reinstall locally: `pnpm install`
+4. Regenerate Prisma client: `pnpm --dir backend prisma:generate`
+5. Start stack again: `docker compose --profile fullstack up -d`
+
 ## 11) CI/CD
 
 GitHub Actions example is available in `.github/workflows/ci.yml`.
