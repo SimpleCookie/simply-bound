@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import type { EventType } from '@simply-bound/shared'
 import { apiClient } from '@/app/api/client'
 import { EventItem } from './event-item'
+import { EventsListErrorState } from './events-list-error-state'
 
 type EventTypeFilter = 'all' | 'mine' | EventType
 
@@ -64,8 +65,8 @@ export const EventsList = () => {
             key={f}
             onClick={() => setFilter(f)}
             className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filter === f
-                ? 'border-transparent text-white'
-                : 'border-[var(--color-border)] text-[var(--color-text-muted)]'
+              ? 'border-transparent text-white'
+              : 'border-[var(--color-border)] text-[var(--color-text-muted)]'
               }`}
             style={filter === f ? { background: 'var(--gradient-brand)' } : undefined}
           >
@@ -84,7 +85,7 @@ export const EventsList = () => {
       )}
 
       {query.isError && (
-        <p className="py-4 text-center text-sm text-[var(--color-danger)]">Failed to load events</p>
+        <EventsListErrorState />
       )}
 
       {!query.isLoading && !query.isError && filtered.length === 0 && (

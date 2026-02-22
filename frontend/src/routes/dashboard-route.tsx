@@ -1,5 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
-import { DashboardPage } from '@/features/dashboard/components/dashboard-page'
+import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { rootRoute } from './root-route'
 
 const allowedTabs = new Set(['events', 'discover', 'matches', 'messages', 'profile'])

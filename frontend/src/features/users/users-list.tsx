@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/app/api/client'
 import { UserItem } from './user-item'
+import { UsersListErrorState } from './users-list-error-state'
 
 export const UsersList = () => {
   const usersQuery = useQuery({
@@ -22,7 +23,7 @@ export const UsersList = () => {
   }
 
   if (usersQuery.isError) {
-    return <p className="py-8 text-center text-sm text-[var(--color-danger)]">Failed to load profiles</p>
+    return <UsersListErrorState />
   }
 
   if (!usersQuery.data) {

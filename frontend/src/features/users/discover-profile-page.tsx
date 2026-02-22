@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { apiClient } from '@/app/api/client'
 import { Button } from '@/components/ui/button'
 import { SurfaceCard } from '@/components/ui/surface-card'
+import { DiscoverProfileErrorState } from './discover-profile-error-state'
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&q=80'
 
@@ -23,18 +24,7 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
   }
 
   if (usersQuery.isError || !usersQuery.data) {
-    return (
-      <div className="mx-auto max-w-3xl space-y-3 p-4">
-        <p className="text-sm text-[var(--color-danger)]">Could not load profile.</p>
-        <Button
-          variant="outline"
-          size="md"
-          onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
-        >
-          Back to Discover
-        </Button>
-      </div>
-    )
+    return <DiscoverProfileErrorState message="Could not load profile." />
   }
 
   const users = usersQuery.data.items
@@ -42,18 +32,7 @@ export const DiscoverProfilePage = ({ userId }: DiscoverProfilePageProps) => {
   const user = userIndex >= 0 ? users[userIndex] : null
 
   if (!user) {
-    return (
-      <div className="mx-auto max-w-3xl space-y-3 p-4">
-        <p className="text-sm text-[var(--color-danger)]">Profile not found.</p>
-        <Button
-          variant="outline"
-          size="md"
-          onClick={() => { void navigate({ to: '/', search: { tab: 'discover' } }) }}
-        >
-          Back to Discover
-        </Button>
-      </div>
-    )
+    return <DiscoverProfileErrorState message="Profile not found." />
   }
 
   const hasNext = userIndex >= 0 && userIndex < users.length - 1

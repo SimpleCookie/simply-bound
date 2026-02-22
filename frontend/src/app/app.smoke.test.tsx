@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/app/providers/app-providers'
 import { AppRouterProvider } from '@/app/router'
-import { AuthGate } from '@/features/auth/components/auth-gate'
+import { AuthGate } from '@/features/auth/auth-gate'
 
 vi.mock('@/app/api/client', () => {
   return {

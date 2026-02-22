@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { DiscoverProfilePage } from '@/features/users/components/discover-profile-page'
+import { DiscoverProfilePage } from '@/features/users/discover/discover-profile-page'
 import { DiscoverView } from './discover-view'
 
 const mockNavigate = vi.fn()

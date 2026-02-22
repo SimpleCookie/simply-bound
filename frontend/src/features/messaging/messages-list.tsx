@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiClientResponseError } from '@simply-bound/api-client'
 import { apiClient } from '@/app/api/client'
 import { MessageItem } from './message-item'
+import { MessagesErrorState } from './messages-error-state'
 
 type MessagesListProps = {
   readonly conversationId: string | null
@@ -47,17 +48,11 @@ export const MessagesList = ({ conversationId, currentUserId }: MessagesListProp
   }
 
   if (messagesQuery.isError) {
-    if (
+    const isNotFound = (
       messagesQuery.error instanceof ApiClientResponseError
       && messagesQuery.error.apiError.type === 'NotFound'
-    ) {
-      return (
-        <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-          <p className="text-sm text-[var(--color-text-muted)]">No messages in this conversation yet.</p>
-        </div>
-      )
-    }
-    return <p className="py-4 text-center text-sm text-[var(--color-danger)]">Failed to load messages</p>
+    )
+    return <MessagesErrorState isNotFound={isNotFound} />
   }
 
   if (!messagesQuery.data) {

@@ -1,5 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
-import { DiscoverProfilePage } from '@/features/users/components/discover-profile-page'
+import { DiscoverProfilePage } from '@/features/users/discover/discover-profile-page'
 import { rootRoute } from './root-route'
 
 const DiscoverProfileRouteComponent = () => {

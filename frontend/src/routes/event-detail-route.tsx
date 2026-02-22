@@ -1,5 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
-import { EventDetailPage } from '@/features/events/components/event-detail-page'
+import { EventDetailPage } from '@/features/events/detail/event-detail-page'
 import { rootRoute } from './root-route'
 
 const EventDetailRouteComponent = () => {
